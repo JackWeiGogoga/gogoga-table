@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.31.2",
+  "date": "2026-11-29",
+  "zh": "### 修复\n- 编辑格子时（开着「编辑格子时直接显示格式」），在 `[[` 后面用输入法打字，上屏的字可能还是灰的，没变成链接色（B 站反馈）。现在输入法一上屏就刷新颜色。",
+  "en": "### Fixed\n- While editing a cell (with \"Show formatting while editing a cell\" on), text typed with an input method (such as Chinese pinyin) right after `[[` could stay gray instead of turning the link color (reported on Bilibili). Its color is now refreshed as soon as the input method commits the text."
+ },
+ {
   "version": "0.31.1",
   "date": "2026-11-28",
   "zh": "### 改进\n- 开着「单击格子直接编辑」时，点一下格子，光标落在点的那个字旁边，不再总是跑到最后；想改中间的字点一下就行（B 站反馈）。双击进编辑还是放在最后。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-24",
   "zh": "### 新增\n- 设置页加了「更改主密码」，和命令面板里的同名命令一样（群友找不到入口）。还没加密过任何内容时不能点。\n\n### 改进\n- 钥匙串里选的那项存的不是主密码时，输入主密码的弹框里会说明「钥匙串里存的不是主密码，没有用上」。以前悄悄跳过，群友以为钥匙串里的就是主密码，输了却提示密码不对。\n- 输入主密码的弹框标题从「解锁加密内容」改成「输入主密码」：加密一列时也弹它，原来的标题让人以为是在解密。\n- 「主密码存在钥匙串里」的说明改清楚了：钥匙串只是替你记住主密码，不会设置或改掉主密码，存的必须和第一次加密时设的一样。\n\n### 修复\n- 格子里换行写的列表待办（`- [ ]`），点勾选框只在屏幕上打了勾，笔记原文没改，下次进编辑或重新打开又全变回未完成（群友反馈）。现在点哪一个就改原文里对应的那一条，能撤销；开头直接写 `[ ]` 的照旧。\n- 光标在彩色文字的开头或结尾按 Shift+Enter 换行，编辑框里会露出 `</span>`（脑图群友反馈，格子里也一样）。现在换行放在颜色外面，不再拆出空的颜色标签。",
   "en": "### Added\n- A \"Change master password\" item in settings, same as the command of that name (users couldn't find it). It's unavailable until something has been encrypted.\n\n### Changed\n- If the keychain entry you picked doesn't hold the master password, the password prompt now says it wasn't used. Before, it was skipped silently, so users thought the keychain password was the master password and got \"Wrong password\" when typing it.\n- The password prompt is now titled \"Enter master password\" instead of \"Unlock encrypted content\". It also appears when encrypting a column, and the old title made it look like decrypting.\n- Clearer description for \"Master password from the keychain\": the keychain only remembers your master password and doesn't set or change it, so the saved entry must match the password you set when you first encrypted something.\n\n### Fixed\n- Clicking a list task (`- [ ]`) inside a multi-line cell only ticked it on screen without changing the note, so it went back to unchecked the next time you edited the cell or reopened the note (reported in the user group). Clicking now updates that task in the note and can be undone. Cells that start with `[ ]` work as before.\n- Pressing Shift+Enter at the start or end of colored text showed a stray `</span>` in the editor (reported in the mind map user group; cells behaved the same). The line break now goes outside the color, without leaving an empty color tag behind."
- },
- {
-  "version": "0.25.0",
-  "date": "2026-11-23",
-  "zh": "### 新增\n- 设置「隐藏表格上方的空行」（默认关，B 站天堂鸟0 的建议）：Markdown 规定表格前面要空一行，实时预览里会留出一截空白；打开后藏起来，表格紧贴着上面的文字，光标移到这一行时照常显示。只改显示，笔记里的空行还在。\n- 「把选中的文字转成表格」能认更多分列方式（小红书反馈）：两个以上空格、全角空格（AI 对话、网页上复制来的对齐文字），每行列数一样的单个空格，还有带竖线的 Markdown 表格样子的文字。以前只认制表符和逗号。\n- 插件的样式文件 styles.css 没加载时（手动安装漏了这个文件、同步盘没同步过来），启动后弹出提示，说明去哪里检查或者重新安装。以前只会看到表格下面多出一排按钮、每行很高（B 站反馈）。",
-  "en": "### Added\n- \"Hide the blank line above tables\" setting (off by default, suggested on Bilibili): Markdown needs a blank line before a table, which leaves a gap in Live Preview. On: that line is hidden so the table sits right under the text above, and it shows again when the cursor is on it. Display only — the blank line stays in your notes.\n- \"Convert selected text to table\" understands more ways of splitting columns (requested on Xiaohongshu): two or more spaces or full-width spaces (aligned text copied from AI chats or web pages), single spaces when every line has the same number of columns, and text that looks like a Markdown table with pipes. Before, only tabs and commas worked.\n- If the plugin's styles.css didn't load (left out of a manual install, or not synced yet), a notice now says where to check or to reinstall. Before, tables just showed a row of buttons underneath and very tall rows (reported on Bilibili)."
  }
 ];
