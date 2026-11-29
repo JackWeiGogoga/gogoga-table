@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.31.3",
+  "date": "2026-11-29",
+  "zh": "### 修复\n- 打开 Obsidian 的「严格换行」后，格子里用 Shift+回车分的行，退出编辑后会连成一行，实时预览和阅读视图都会（B 站反馈）。现在不管开没开这个设置都照常分行。只改显示，笔记内容不变。",
+  "en": "### Fixed\n- With Obsidian's \"Strict line breaks\" setting on, lines in a cell (Shift+Enter) ran together into one line once you stopped editing, in both Live Preview and Reading view (reported on Bilibili). They now always show as separate lines. Only the display changes; your notes stay as they are."
+ },
+ {
   "version": "0.31.2",
   "date": "2026-11-29",
   "zh": "### 修复\n- 编辑格子时（开着「编辑格子时直接显示格式」），在 `[[` 后面用输入法打字，上屏的字可能还是灰的，没变成链接色（B 站反馈）。现在输入法一上屏就刷新颜色。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-24",
   "zh": "### 新增\n- 设置「单击格子直接编辑」（默认关，B 站反馈）：用鼠标点一下格子就进入编辑，不用双击。点链接、勾选框、图片，拖动或按住 Shift、⌘ 点选格子，都照旧。\n- 手机、平板上长按格子后不松手直接拖，就能框选多个格子，往哪个方向都行；松手出菜单，「合并单元格」在最上面（群友建议：右下角的圆点太难按）。长按后不拖就松手，照旧是这一格的菜单。拖到表格左右边缘或屏幕上下边缘时，表格和笔记会自动滚动，选区跟着扩大。拖动时不会冒出系统的选字。触屏上不再显示右下角那个小圆点；用鼠标、手写笔时照旧有（拖它是下拉填充）。\n\n### 修复\n- 用较早的安装器装的 Obsidian（常见于 Windows，内核是 Electron 25 这类），拖列宽的触发点和十字高亮会往左错位，越往右越多（#22）。这类内核报告的列位置不对，现在遇到时改按格子的实际位置算。",
   "en": "### Added\n- \"Edit a cell with a single click\" setting (off by default, reported on Bilibili): clicking a cell with the mouse starts editing it, no double-click needed. Links, checkboxes and images, dragging, and Shift- or ⌘-clicking to select cells work as before.\n- On phones and tablets, press and hold a cell, then drag without lifting your finger to select a range of cells in any direction. Releasing opens the menu with Merge cells at the top (suggested in the user group: the corner dot was hard to hit). Releasing without dragging still opens the cell menu. Dragging to the left or right edge of the table, or the top or bottom of the screen, scrolls the table or note and keeps extending the selection. The system text selection no longer pops up while dragging. The small corner dot is no longer shown for touch; it's still there with a mouse or pencil (dragging it fills cells).\n\n### Fixed\n- On Obsidian installed with an older installer (common on Windows, with an engine like Electron 25), the column-resize hit area and the crosshair highlight were shifted left, more so for columns further right (#22). These engines report column positions incorrectly, so positions are now taken from the cells in that case."
- },
- {
-  "version": "0.26.0",
-  "date": "2026-11-24",
-  "zh": "### 新增\n- 设置页加了「更改主密码」，和命令面板里的同名命令一样（群友找不到入口）。还没加密过任何内容时不能点。\n\n### 改进\n- 钥匙串里选的那项存的不是主密码时，输入主密码的弹框里会说明「钥匙串里存的不是主密码，没有用上」。以前悄悄跳过，群友以为钥匙串里的就是主密码，输了却提示密码不对。\n- 输入主密码的弹框标题从「解锁加密内容」改成「输入主密码」：加密一列时也弹它，原来的标题让人以为是在解密。\n- 「主密码存在钥匙串里」的说明改清楚了：钥匙串只是替你记住主密码，不会设置或改掉主密码，存的必须和第一次加密时设的一样。\n\n### 修复\n- 格子里换行写的列表待办（`- [ ]`），点勾选框只在屏幕上打了勾，笔记原文没改，下次进编辑或重新打开又全变回未完成（群友反馈）。现在点哪一个就改原文里对应的那一条，能撤销；开头直接写 `[ ]` 的照旧。\n- 光标在彩色文字的开头或结尾按 Shift+Enter 换行，编辑框里会露出 `</span>`（脑图群友反馈，格子里也一样）。现在换行放在颜色外面，不再拆出空的颜色标签。",
-  "en": "### Added\n- A \"Change master password\" item in settings, same as the command of that name (users couldn't find it). It's unavailable until something has been encrypted.\n\n### Changed\n- If the keychain entry you picked doesn't hold the master password, the password prompt now says it wasn't used. Before, it was skipped silently, so users thought the keychain password was the master password and got \"Wrong password\" when typing it.\n- The password prompt is now titled \"Enter master password\" instead of \"Unlock encrypted content\". It also appears when encrypting a column, and the old title made it look like decrypting.\n- Clearer description for \"Master password from the keychain\": the keychain only remembers your master password and doesn't set or change it, so the saved entry must match the password you set when you first encrypted something.\n\n### Fixed\n- Clicking a list task (`- [ ]`) inside a multi-line cell only ticked it on screen without changing the note, so it went back to unchecked the next time you edited the cell or reopened the note (reported in the user group). Clicking now updates that task in the note and can be undone. Cells that start with `[ ]` work as before.\n- Pressing Shift+Enter at the start or end of colored text showed a stray `</span>` in the editor (reported in the mind map user group; cells behaved the same). The line break now goes outside the color, without leaving an empty color tag behind."
  }
 ];
