@@ -7,7 +7,7 @@
  */
 
 import { type App, MarkdownRenderChild, type MarkdownPostProcessorContext, MarkdownRenderer, MarkdownView, TFile } from "obsidian";
-import { blockTable, findTables, type TableBlock, writeBlock } from "../core/find";
+import { blankLine, blockTable, findTables, type TableBlock, writeBlock } from "../core/find";
 import { parseRef, type Table } from "../core/table";
 import { merges } from "../core/ops";
 import { canIndent, indentTable } from "../core/indent";
@@ -95,10 +95,11 @@ function leadText(li: HTMLElement): HTMLElement | null {
   return span;
 }
 
-/** 文件里和 base 内容一样的表格，按离 near 行的远近排 */
-function locate(lines: string[], base: Table, near: number): { from: number; to: number; block: TableBlock }[] {
-  return findTables(lines)
+/** 文件里和 base 内容一样的表格（引用里的只找同样几层引用的），按离 near 行的远近排 */
+function locate(lines: string[], base: Table, near: number, quote: number): { from: number; to: number; block: TableBlock }[] {
+  return findTables(lines, { quotes: true })
     .filter((b) => {
+      if (b.quote !== quote) return false;
       const t = blockTable(lines, b);
       return t && sameTable(t, base);
     })
@@ -142,11 +143,10 @@ async function exportProcessor(
 ): Promise<void> {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof TFile)) return;
-  const tables = Array.from(el.querySelectorAll<HTMLTableElement>("table")).filter(
-    (t) => !t.closest(".ggt, blockquote, .callout, .internal-embed, .markdown-embed"),
-  );
-  if (!tables.length) return;
+  const tables = Array.from(el.querySelectorAll<HTMLTableElement>("table")).filter((t) => !t.closest(`blockquote, ${OTHERS}`));
+  if (!el.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
+  const quoted = pairQuotes(el, lines, findTables(lines, { quotes: true }));
   const blocks = findTables(lines).filter((b) => !b.indent || lines[b.start - 1]?.trim() === "");
   const promises = (ctx as MarkdownPostProcessorContext & { promises?: Promise<unknown>[] }).promises;
   const local: Promise<unknown>[] = [];
@@ -173,6 +173,7 @@ async function exportProcessor(
     bi = hit + 1;
     pairs.push([tableEl, table]);
   }
+  for (const [tableEl, block] of quoted) pairs.push([tableEl, blockTable(lines, block)!]);
   for (const [tableEl, table] of pairs) {
     const holder = createDiv({ cls: "ggt-reading" });
     tableEl.replaceWith(holder);
@@ -243,6 +244,53 @@ function headerLooksSame(tableEl: HTMLTableElement, table: Table): boolean {
   });
 }
 
+/** 比对用：去掉空白、格式标记、反斜杠和 HTML 标签 */
+function plainText(s: string): string {
+  return squash(s.replace(/<[^>]*>/g, "").replace(/[*_~=`\\]/g, ""));
+}
+
+/** 整张表一模一样：行列数、每一格的文字（显示和原文本来就对不上的不比：链接、图片、公式、标签、注释、实体、脚注） */
+function looksSame(tableEl: HTMLTableElement, table: Table): boolean {
+  const [rows, cols] = domSize(tableEl);
+  if (rows !== table.cells.length || cols !== (table.cells[0]?.length ?? 0)) return false;
+  return table.cells.every((row, r) =>
+    row.every((src, c) => {
+      if (/\[|\]|\$|%%|https?:|&[#\w]+;|#\S|:\w+:/.test(src)) return true;
+      return plainText(tableEl.rows[r]?.cells[c]?.textContent ?? "") === plainText(src);
+    }),
+  );
+}
+
+/** 在引用里、又不在 callout 和嵌入里的原生表格，引用有几层 */
+function quoteDepthOf(tableEl: HTMLElement, root: HTMLElement): number {
+  let n = 0;
+  for (let p = tableEl.parentElement; p && p !== root.parentElement; p = p.parentElement) if (p.tagName === "BLOCKQUOTE") n++;
+  return n;
+}
+
+const OTHERS = ".ggt, .callout, .internal-embed, .markdown-embed";
+
+/**
+ * 引用里的表格和页面上的对上。有的写法我们不管（前缀不一致），Obsidian 照样画成表格，不能按第几张来对：
+ * 引用层数、行列数、每一格的文字都一样才算。一样的有好几张时，页面上和原文里得一样多、按顺序对；
+ * 不一样多就分不清是哪张（编辑会写到另一张上），都保持原生
+ */
+function pairQuotes(root: HTMLElement, lines: string[], blocks: TableBlock[]): [HTMLTableElement, TableBlock][] {
+  const tables = Array.from(root.querySelectorAll<HTMLTableElement>("blockquote table")).filter((t) => !t.closest(OTHERS));
+  if (!tables.length) return [];
+  const depths = new Map(tables.map((t) => [t, quoteDepthOf(t, root)]));
+  const found = blocks.flatMap((block) => {
+    const table = block.quote ? blockTable(lines, block) : null;
+    return table ? [{ block, els: tables.filter((t) => depths.get(t) === block.quote && looksSame(t, table)) }] : [];
+  });
+  return found.flatMap(({ block, els }): [HTMLTableElement, TableBlock][] => {
+    // 能对上同样这几张的表格，我是第几个
+    const twins = found.filter((f) => f.els.some((t) => els.includes(t)));
+    if (twins.length !== els.length || twins.some((f) => f.els.length !== els.length)) return [];
+    return [[els[twins.findIndex((f) => f.block === block)], block]];
+  });
+}
+
 /**
  * 拿不到行号、也不在页面上的渲染：Export Image 这类插件把整篇笔记用 MarkdownRenderer 重新渲染到一块没挂上页面的元素里再截图（#7）。
  * 后处理是一段一段调的，单看一段不知道是第几张表，等这一轮渲染完（各段都放进了同一个容器）再按整篇对一次。
@@ -298,10 +346,11 @@ async function patchOffPage(app: App, host: HTMLElement, ctx: MarkdownPostProces
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof TFile)) return;
   const tables = Array.from(host.querySelectorAll<HTMLTableElement>("table")).filter(
-    (t) => !t.closest(".ggt, blockquote, .callout, .internal-embed, .markdown-embed") && !t.dataset.ggtPatched,
+    (t) => !t.closest(`blockquote, ${OTHERS}`) && !t.dataset.ggtPatched,
   );
-  if (!tables.length) return;
+  if (!host.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
+  const quoted = pairQuotes(host, lines, findTables(lines, { quotes: true })).filter(([t]) => !t.dataset.ggtPatched);
   const blocks = findTables(lines).filter((b) => !b.indent || lines[b.start - 1]?.trim() === "");
   const pairs: [HTMLTableElement, Table][] = [];
   let bi = 0;
@@ -320,6 +369,7 @@ async function patchOffPage(app: App, host: HTMLElement, ctx: MarkdownPostProces
     bi = hit + 1;
     pairs.push([tableEl, blockTable(lines, blocks[hit])!]);
   }
+  for (const [tableEl, block] of quoted) pairs.push([tableEl, blockTable(lines, block)!]);
   const css = getComputedStyle(host.doc.body);
   const v = (name: string) => css.getPropertyValue(name).trim();
   for (const [tableEl, table] of pairs) {
@@ -382,15 +432,14 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
     const text = info.text || (await sectionText(app, ctx, info.text));
     if (!text) return;
     const lines = text.split("\n");
-    const blocks = findTables(lines).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
+    const blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
     if (!blocks.length) return;
-    // Obsidian 自己画成 <table> 的：顶格的，和列表里前面空一行的。按顺序和渲染出来的 <table> 对上
-    const native = blocks.filter((b) => !b.indent || lines[b.start - 1]?.trim() === "");
-    const tables = Array.from(new Set(el.querySelectorAll<HTMLTableElement>("table")));
+    // Obsidian 自己画成 <table> 的：顶格的，和列表里前面空一行的。按顺序和渲染出来的 <table> 对上；
+    // 引用、callout 里的不算在里面（不然后面的全对错），引用里的另外按内容对
+    const native = blocks.filter((b) => !b.quote && (!b.indent || lines[b.start - 1]?.trim() === ""));
+    const tables = Array.from(el.querySelectorAll<HTMLTableElement>("table")).filter((t) => !t.closest("blockquote, .callout"));
     const slots: { block: TableBlock; mount: (holder: HTMLElement) => HTMLElement | null }[] = [];
-    native.forEach((block, i) => {
-      const tableEl = tables[i];
-      if (!tableEl || tableEl.closest(".ggt")) return;
+    const swap = (tableEl: HTMLTableElement, block: TableBlock) =>
       slots.push({
         block,
         mount: (holder) => {
@@ -398,10 +447,14 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
           return tableEl;
         },
       });
+    native.forEach((block, i) => {
+      const tableEl = tables[i];
+      if (tableEl && !tableEl.closest(".ggt")) swap(tableEl, block);
     });
+    for (const [tableEl, block] of pairQuotes(el, lines, blocks)) swap(tableEl, block);
     // 列表项下面紧跟着写的：Obsidian 当成这一项的文字续行（每行一个 <br>），把这几行摘出来换成表格
     for (const block of blocks) {
-      if (native.includes(block) || block.owner === null) continue;
+      if (native.includes(block) || block.quote || block.owner === null) continue;
       const li = el.querySelector<HTMLElement>(`li[data-line="${block.owner - info.lineStart}"]`);
       if (!li || li.closest(".ggt")) continue;
       const owner = block.owner;
@@ -435,7 +488,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
           void app.vault
             .process(file, (data) => {
               const all = data.split("\n");
-              const at = locate(all, prev, near)[0];
+              const at = locate(all, prev, near, block.quote)[0];
               if (!at) return data;
               all.splice(at.from, at.to - at.from, ...writeBlock(next, at.block));
               written = true;
@@ -462,7 +515,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
             const all = data.split("\n");
-            const at = locate(all, base, near)[0];
+            const at = locate(all, base, near, block.quote)[0];
             const next = at && indentTable(all, at.block, dir);
             return next ? next.join("\n") : data;
           });
@@ -476,10 +529,11 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
             const all = data.split("\n");
-            const at = locate(all, base, near)[0];
+            const at = locate(all, base, near, block.quote)[0];
             if (!at) return data;
             let { from, to } = at;
-            if ((all[from - 1] ?? "").trim() === "" && (all[to] ?? "").trim() === "" && to < all.length) to += 1;
+            const empty = (l: string | undefined) => (block.quote ? !!l?.includes(">") && blankLine(l) : (l ?? "").trim() === "");
+            if (empty(all[from - 1]) && empty(all[to]) && to < all.length) to += 1;
             all.splice(from, to - from);
             return all.join("\n");
           });

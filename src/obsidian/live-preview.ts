@@ -9,7 +9,7 @@ import { EditorSelection, EditorState, type Extension, Prec, RangeSetBuilder, St
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { redo, undo } from "@codemirror/commands";
 import { Component, editorInfoField, editorLivePreviewField } from "obsidian";
-import { blockTable, findTables, type TableBlock, writeBlock } from "../core/find";
+import { blankLine, blockTable, findTables, linePrefix, type TableBlock, writeBlock } from "../core/find";
 import { diffText } from "../core/diff";
 import { canIndent, indentTable } from "../core/indent";
 import { parseTable, type Table } from "../core/table";
@@ -33,21 +33,20 @@ class TableWidget extends WidgetType {
     readonly factory: TableHostFactory,
     /** 列表里的表格缩进几层（顶格是 0）：画的时候往右挪，和列表项的文字对齐 */
     readonly depth = 0,
+    /** 在几层引用里（不在是 0）：左边画上引用的竖线 */
+    readonly quote = 0,
   ) {
     super();
   }
 
   eq(other: TableWidget): boolean {
-    return other.source === this.source && other.depth === this.depth;
+    return other.source === this.source && other.depth === this.depth && other.quote === this.quote;
   }
 
   toDOM(view: EditorView): HTMLElement {
     const wrap = document.createElement("div");
     wrap.className = "ggt-lp";
-    if (this.depth) {
-      wrap.classList.add("is-in-list");
-      wrap.style.setProperty("--ggt-depth", String(this.depth));
-    }
+    this.place(wrap);
     // 表格里的事件不往编辑器上冒：我们的格子也是 <td>/<th>，Obsidian 自己的表格逻辑看到会把整张表重新排版
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
@@ -79,12 +78,25 @@ class TableWidget extends WidgetType {
     const editor = (dom as HTMLElement & { ggtEditor?: TableEditor }).ggtEditor;
     if (!editor) return false;
     // 沿用的元素可能是别的缩进层数的表格留下的（比如换了笔记，同一位置原来是顶格的表）：缩进跟着这一张走
-    dom.classList.toggle("is-in-list", this.depth > 0);
-    if (this.depth) dom.style.setProperty("--ggt-depth", String(this.depth));
-    else dom.style.removeProperty("--ggt-depth");
+    this.place(dom);
     editor.update(this.table);
     this.editor = editor;
     return true;
+  }
+
+  /** 列表里的往右挪，引用里的画竖线 */
+  private place(dom: HTMLElement): void {
+    dom.classList.toggle("is-in-list", this.depth > 0);
+    if (this.depth) dom.style.setProperty("--ggt-depth", String(this.depth));
+    else dom.style.removeProperty("--ggt-depth");
+    dom.classList.toggle("is-in-quote", this.quote > 0);
+    dom.querySelectorAll(":scope > .ggt-quote-bar").forEach((x) => x.remove());
+    for (let i = 0; i < this.quote; i++) {
+      const bar = dom.createDiv({ cls: "ggt-quote-bar", prepend: true });
+      bar.style.setProperty("--ggt-bar", String(i));
+    }
+    if (this.quote) dom.style.setProperty("--ggt-quote", String(this.quote));
+    else dom.style.removeProperty("--ggt-quote");
   }
 
   destroy(dom: HTMLElement): void {
@@ -119,7 +131,7 @@ function cellOfRange(doc: Text, tableFrom: number, from: number, to: number): { 
   const r = idx === 0 ? 0 : idx - 1;
   const t = line.text;
   const off = from - line.from;
-  const lead = t.length - t.trimStart().length;
+  const lead = linePrefix(t).length;
   let pipes = 0;
   let cellStart = lead;
   for (let i = lead; i < off; i++) {
@@ -133,7 +145,7 @@ function cellOfRange(doc: Text, tableFrom: number, from: number, to: number): { 
     }
   }
   for (let i = off; i < to - line.from; i++) if (t[i] === "|" && t[i - 1] !== "\\") return null;
-  const c = t.trimStart().startsWith("|") ? pipes - 1 : pipes;
+  const c = t.startsWith("|", lead) ? pipes - 1 : pipes;
   if (c < 0) return null;
   const text = doc.sliceString(from, to);
   const before = t.slice(cellStart, off);
@@ -211,7 +223,7 @@ function blockAt(view: EditorView, dom: HTMLElement): { block: TableBlock; from:
   }
   const doc = view.state.doc;
   const line = doc.lineAt(Math.min(pos, doc.length)).number - 1;
-  const block = findTables(docLines(doc)).find((b) => b.start <= line && line < b.end) ?? findTables(docLines(doc)).find((b) => b.start === line);
+  const block = findTables(docLines(doc), { quotes: true }).find((b) => b.start <= line && line < b.end);
   if (!block) return null;
   const from = doc.line(block.start + 1).from;
   const to = doc.line(block.stop).to;
@@ -231,6 +243,14 @@ function writeBack(view: EditorView, dom: HTMLElement, table: Table): void {
   noteTableWrite(view, "cell", changes.length);
 }
 
+/** 光标从 tableFrom 开始的表格出来，放到 pos 那一行的哪里：引用里的表格，放到那一行的 > 后面（放在 > 前面打字，引用就断了） */
+function besideTable(doc: Text, tableFrom: number, pos: number): number {
+  const line = doc.lineAt(pos);
+  if (!linePrefix(doc.lineAt(tableFrom).text).includes(">")) return line.from;
+  const p = linePrefix(line.text);
+  return p.includes(">") ? line.from + p.length : line.from;
+}
+
 /**
  * 表格改动写进文档之前，把编辑器光标放到表格旁边（不进撤销历史）。
  * ⌘Z 撤回时编辑器把光标恢复到「改之前」的位置并滚过去；在表格里编辑时编辑器自己的光标一直停在别处
@@ -241,7 +261,7 @@ function cursorBesideTable(view: EditorView, at: { from: number; to: number }): 
   const head = view.state.selection.main.head;
   if (view.state.selection.ranges.length === 1 && head >= at.from - 1 && head <= at.to + 1) return;
   // 表格下面一行的开头；表格在最后时放到上一行末尾（放在表格后面没有行，挪出表格的守卫会补一个空行）
-  const pos = at.to < doc.length ? at.to + 1 : at.from > 0 ? at.from - 1 : -1;
+  const pos = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
   if (pos < 0) return;
   view.dispatch({ selection: { anchor: pos }, annotations: Transaction.addToHistory.of(false) });
 }
@@ -271,6 +291,11 @@ function indentAt(view: EditorView, dom: HTMLElement, dir: 1 | -1): void {
   noteTableWrite(view, dir > 0 ? "indent" : "outdent", changes.length);
 }
 
+/** 表格旁边的空行；引用里的表格，只有 > 的行也算 */
+function emptyBeside(block: TableBlock, line: string): boolean {
+  return block.quote ? blankLine(line) && line.includes(">") : line.trim() === "";
+}
+
 /** 删掉整张表（连同下面的注释），表格前后多出来的一个空行也去掉；走编辑器事务，⌘Z 能撤回 */
 function removeTable(view: EditorView, dom: HTMLElement): void {
   const at = blockAt(view, dom);
@@ -284,7 +309,7 @@ function removeTable(view: EditorView, dom: HTMLElement): void {
   // 前后都是空行时再去掉一个，别留下两个空行
   const before = from > 0 ? doc.lineAt(from - 1) : null;
   const after = to < doc.length ? doc.lineAt(to) : null;
-  if (before && after && before.text.trim() === "" && after.text.trim() === "") to = Math.min(doc.length, after.to + 1);
+  if (before && after && emptyBeside(at.block, before.text) && emptyBeside(at.block, after.text)) to = Math.min(doc.length, after.to + 1);
   writeDoc(view, { changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: "delete.table" });
   noteTableWrite(view, "remove", 1);
   view.focus();
@@ -296,7 +321,8 @@ function leave(view: EditorView, dom: HTMLElement, where: "above" | "below" | "e
   if (!at) return;
   const doc = view.state.doc;
   const pos = where === "above" ? Math.max(0, at.from - 1) : Math.min(doc.length, at.to + 1);
-  view.dispatch({ selection: { anchor: where === "above" ? doc.lineAt(pos).from : pos }, scrollIntoView: true });
+  const anchor = where === "above" || (at.block.quote && at.to < doc.length) ? besideTable(doc, at.from, pos) : pos;
+  view.dispatch({ selection: { anchor }, scrollIntoView: true });
   view.focus();
 }
 
@@ -312,13 +338,13 @@ function build(state: EditorState, factory: TableHostFactory): DecorationSet {
   const doc = state.doc;
   const lines = docLines(doc);
   const builder = new RangeSetBuilder<Decoration>();
-  for (const b of findTables(lines)) {
+  for (const b of findTables(lines, { quotes: true })) {
     const table = blockTable(lines, b);
     if (!table) continue;
     const from = doc.line(b.start + 1).from;
     const to = doc.line(b.end).to;
     const source = lines.slice(b.start, b.stop).join("\n");
-    builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(b.indent)) }));
+    builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)![0]), b.quote) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, Decoration.replace({ block: true }));
@@ -385,7 +411,7 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
             if (!hit) break;
             const h: { from: number; to: number } = hit;
             moved = true;
-            if (!back && h.to < doc.length) res = doc.lineAt(h.to + 1).from;
+            if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
             else {
               if (!back && pointer && r.empty && pos >= h.from) {
                 append = true;
@@ -452,7 +478,8 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
           const nf = tr.changes.mapPos(from, -1);
           const nt = tr.changes.mapPos(to, 1);
           const after = parseAt(newDoc, nf, nt);
-          if (before && after && sameTable(before, after)) reformat = true;
+          // 前面的缩进、引用的 > 变了就不是重排：丢掉的话，外部只改了它们时编辑器和磁盘就不一致
+          if (before && after && before.prefix === after.prefix && sameTable(before.table, after.table)) reformat = true;
           else other = true;
         });
         if (!inTable) other = true;
@@ -507,12 +534,19 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
   return [field, keepCursorOut, blockReformat, revealListener];
 }
 
-/** 文档里 [from, to] 这几行当成一张表解析（解析不了返回 null） */
-function parseAt(doc: Text, from: number, to: number): Table | null {
+/** 文档里 [from, to] 这几行当成一张表解析，连同每行前面的缩进和 >（解析不了返回 null） */
+function parseAt(doc: Text, from: number, to: number): { table: Table; prefix: string } | null {
   const a = doc.lineAt(Math.max(0, Math.min(from, doc.length))).number;
   const b = doc.lineAt(Math.max(0, Math.min(to, doc.length))).number;
   const lines: string[] = [];
-  // 列表里的表格每行有缩进：去掉再解析
-  for (let i = a; i <= b; i++) lines.push(doc.line(i).text.trimStart());
-  return parseTable(lines, null);
+  const prefixes: string[] = [];
+  // 列表里、引用里的表格每行前面有缩进和 >：去掉再解析
+  for (let i = a; i <= b; i++) {
+    const text = doc.line(i).text;
+    const prefix = linePrefix(text);
+    prefixes.push(prefix);
+    lines.push(text.slice(prefix.length));
+  }
+  const table = parseTable(lines, null);
+  return table && { table, prefix: prefixes.join("\n") };
 }

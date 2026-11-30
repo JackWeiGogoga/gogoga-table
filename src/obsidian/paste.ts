@@ -87,7 +87,7 @@ export function inFence(lines: readonly string[], line: number): boolean {
 export function canPasteTableAt(editor: Editor): boolean {
   const from = editor.getCursor("from");
   const lines = Array.from({ length: editor.lineCount() }, (_, i) => editor.getLine(i));
-  if (findTables(lines).some((b) => b.start <= from.line && from.line < b.stop)) return false;
+  if (findTables(lines, { quotes: true }).some((b) => b.start <= from.line && from.line < b.stop)) return false;
   if (inFence(lines, from.line)) return false;
   const cm = (editor as Editor & { cm?: EditorView }).cm;
   if (!cm) return true;
