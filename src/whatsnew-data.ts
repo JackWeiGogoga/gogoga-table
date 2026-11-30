@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.32.0",
+  "date": "2026-11-30",
+  "zh": "### 修复\n- 格子开头、末尾的换行会丢（#13）：在末尾按 Shift+回车，退出编辑后换行就没了；文件里原来就有的 `<br>`，改同一张表的其他格子也会被删掉。现在首尾的换行都会存成 `<br>` 并显示出来，没改过的格子里的首尾换行也会保留。日期、数字、选项、加密等格子照旧去掉多余的换行，空格子里只输入换行还是空的。\n- 安卓手机、平板上开着「编辑格子时直接显示格式」时，编辑中点一下别处，光标挪不过去。现在点哪里光标就到哪里。\n- 双击图片看大图时，细长或很宽的图会缩得很小，也不能缩放。现在这类图先按能看清的大小显示，长图从顶部、宽图从左边看起，其他图片照旧完整显示。可以用滚轮或双指缩放、按住拖动，双击在完整显示和原始大小之间切换；点空白处、右上角的 × 或按 Esc 关闭，点图片不再关闭。",
+  "en": "### Fixed\n- Line breaks at the start or end of a cell were lost (#13). A line break added at the end with Shift+Enter disappeared once you stopped editing, and an existing leading or trailing `<br>` was removed when you changed any other cell in the same table. These line breaks are now saved as `<br>` and shown, including those in cells you didn't change. Extra line breaks are still removed from date, number, option, encrypted and similar cells, and an empty cell where you only add line breaks stays empty.\n- On Android phones and tablets with \"Show formatting while editing a cell\" on, tapping elsewhere in the text while editing didn't move the cursor. It now goes where you tap.\n- When viewing an image large, long and narrow or very wide images shrank to almost nothing and couldn't be zoomed. They now open at a readable size, long ones from the top and wide ones from the left; other images still show in full. Zoom with the wheel or two fingers, drag to move, and double-click to switch between the whole image and its original size. Click empty space or the × in the top-right corner, or press Esc, to close; clicking the image no longer closes it."
+ },
+ {
   "version": "0.31.3",
   "date": "2026-11-29",
   "zh": "### 修复\n- 打开 Obsidian 的「严格换行」后，格子里用 Shift+回车分的行，退出编辑后会连成一行，实时预览和阅读视图都会（B 站反馈）。现在不管开没开这个设置都照常分行。只改显示，笔记内容不变。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-24",
   "zh": "### 修复\n- 用 Minimal 主题并关掉「表格样式优先于主题」时，竖着合并格子后，后面一列有几行多缩进一截、对不齐（群友反馈）。Minimal 给每行第一个格子去掉了左内边距，被合并盖住的那几行，第一个格子成了第二列。现在格子的内边距不受主题影响。\n- 选中格子后点表格外面或按 Esc，原选区右下角的填充小方块不消失；现在跟着选区一起收起。\n- 手机、平板上拖表格的把手和调整大小的横条时，不会再被 Obsidian 打开侧栏的滑动手势抢走。",
   "en": "### Fixed\n- With the Minimal theme and \"Table style over theme\" turned off, merging cells down a column made some rows of the next column indented further, so the column didn't line up (feedback from the user group). Minimal removes the left padding of each row's first cell, and in the rows under a merged cell the first cell is the second column. Cell padding is no longer affected by the theme.\n- After selecting cells, clicking outside the table or pressing Esc left the small fill handle at the bottom right of the old selection; it now goes away with the selection.\n- On phones and tablets, dragging the table's handles and resize bar can no longer be taken over by Obsidian's swipe gesture that opens the sidebar."
- },
- {
-  "version": "0.27.0",
-  "date": "2026-11-24",
-  "zh": "### 新增\n- 设置「单击格子直接编辑」（默认关，B 站反馈）：用鼠标点一下格子就进入编辑，不用双击。点链接、勾选框、图片，拖动或按住 Shift、⌘ 点选格子，都照旧。\n- 手机、平板上长按格子后不松手直接拖，就能框选多个格子，往哪个方向都行；松手出菜单，「合并单元格」在最上面（群友建议：右下角的圆点太难按）。长按后不拖就松手，照旧是这一格的菜单。拖到表格左右边缘或屏幕上下边缘时，表格和笔记会自动滚动，选区跟着扩大。拖动时不会冒出系统的选字。触屏上不再显示右下角那个小圆点；用鼠标、手写笔时照旧有（拖它是下拉填充）。\n\n### 修复\n- 用较早的安装器装的 Obsidian（常见于 Windows，内核是 Electron 25 这类），拖列宽的触发点和十字高亮会往左错位，越往右越多（#22）。这类内核报告的列位置不对，现在遇到时改按格子的实际位置算。",
-  "en": "### Added\n- \"Edit a cell with a single click\" setting (off by default, reported on Bilibili): clicking a cell with the mouse starts editing it, no double-click needed. Links, checkboxes and images, dragging, and Shift- or ⌘-clicking to select cells work as before.\n- On phones and tablets, press and hold a cell, then drag without lifting your finger to select a range of cells in any direction. Releasing opens the menu with Merge cells at the top (suggested in the user group: the corner dot was hard to hit). Releasing without dragging still opens the cell menu. Dragging to the left or right edge of the table, or the top or bottom of the screen, scrolls the table or note and keeps extending the selection. The system text selection no longer pops up while dragging. The small corner dot is no longer shown for touch; it's still there with a mouse or pencil (dragging it fills cells).\n\n### Fixed\n- On Obsidian installed with an older installer (common on Windows, with an engine like Electron 25), the column-resize hit area and the crosshair highlight were shifted left, more so for columns further right (#22). These engines report column positions incorrectly, so positions are now taken from the cells in that case."
  }
 ];

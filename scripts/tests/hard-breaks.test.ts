@@ -27,3 +27,13 @@ test("行尾单个反斜杠本来就是强制换行：不加；两个（显示�
 test("和空行的处理一起用：空行那一行也分行", () => {
   assert.equal(hardBreaks(keepBlankLines("上\n\n下")), "上  \n&nbsp;  \n下");
 });
+
+test("空行的处理：开头、末尾的换行也各占一行；没换行的、代码块里的不动", () => {
+  assert.equal(keepBlankLines("一"), "一");
+  assert.equal(keepBlankLines("一\n二"), "一\n二");
+  assert.equal(keepBlankLines("一\n"), "一\n&#8203;");
+  assert.equal(keepBlankLines("一\n\n"), "一\n&nbsp;\n&#8203;");
+  assert.equal(keepBlankLines("\n一"), "&nbsp;\n一");
+  assert.equal(keepBlankLines("```\na\n\nb\n```\n"), "```\na\n\nb\n```\n&#8203;");
+  assert.equal(hardBreaks(keepBlankLines("一\n")), "一  \n&#8203;");
+});

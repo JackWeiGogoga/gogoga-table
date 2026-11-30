@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { findTables } from "../../src/core/find";
 import { deleteCol, deleteRow, insertCol, insertRow, moveCol, moveRow, setAlign, setBg, setCell, setWidth } from "../../src/core/ops";
-import { cellRef, colName, displayWidth, emptyTable, parseMetaLine, parseRef, parseTable, serializeTable, splitRow, type Table } from "../../src/core/table";
+import { cellRef, colName, displayWidth, emptyTable, finishCellText, parseMetaLine, parseRef, parseTable, serializeTable, splitRow, type Table } from "../../src/core/table";
 
 /** 从一段 Markdown 里取第一张表（带注释） */
 function load(md: string): Table {
@@ -270,4 +270,30 @@ test("兼容块标识：表格、^id、空行、我们的注释（不然块标�
 test("块标识后面紧贴着的注释不认作我们的（那样的写法块标识已经失效，不碰它）", () => {
   const b = findTables(`${TB}\n^tbl\n${RED}`.split("\n"))[0];
   assert.equal(b.metaLine, null);
+});
+
+test("格子开头、末尾的换行：没改过的原样写回，改别的格子也不动（#13）", () => {
+  const md = "| a | b |\n| --- | --- |\n| 一行<br> | x |\n| <br>一行<br><br> | <br> |";
+  assert.equal(write(load(md)), md);
+  assert.equal(write(setCell(load(md), 1, 1, "改")), md.replace("| x |", "| 改 |"));
+  // 补空格对齐的表也一样
+  const padded = "| a      | b   |\n| ------ | --- |\n| 甲<br> | x   |";
+  assert.equal(write(load(padded)), padded);
+});
+
+test("写回时两头的空格照旧去掉，换行留着；再读出来和写的一样", () => {
+  const t = setCell(load("| a | b |\n| --- | --- |\n| 1 | 2 |"), 1, 0, "  一行\r\n  ");
+  const out = write(t);
+  assert.ok(out.includes("| 一行<br> | 2 |"), out);
+  assert.equal(load(out).cells[1][0], "一行\n");
+});
+
+test("编辑完的文字：普通列留首尾换行，别的列去干净；没改的一律不动；只剩空白算空", () => {
+  assert.equal(finishCellText(" 一行\n ", "一行", true), "一行\n");
+  assert.equal(finishCellText("\n一行\n\n", "", true), "\n一行\n\n");
+  assert.equal(finishCellText("2026-01-05\n", "", false), "2026-01-05");
+  assert.equal(finishCellText("进行中\n", "进行中\n", false), "进行中\n");
+  assert.equal(finishCellText("\n", "\n", true), "\n");
+  assert.equal(finishCellText("\n\n", "", true), "");
+  assert.equal(finishCellText("  \n", "原来的", true), "");
 });

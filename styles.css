@@ -748,9 +748,16 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background: rgba(0, 0, 0, 0.78);
   cursor: zoom-out;
+  /* 缩放、拖动自己处理，不让浏览器滚动、放大页面 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
+/* 还没读到图片尺寸（或者读不到，比如没写尺寸的 SVG）时的样子：完整显示 */
 .ggt-lightbox img {
   max-width: 92vw;
   max-height: 92vh;
@@ -758,6 +765,42 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   border-radius: 6px;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
 }
+/* 读到尺寸后按算好的位置、大小放（image-viewer.ts）。有的主题给所有图片设了最大宽度，要压过去 */
+.ggt-lightbox.is-ready img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--iv-w) !important;
+  height: var(--iv-h) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: translate(var(--iv-x), var(--iv-y));
+  cursor: zoom-in;
+}
+.ggt-lightbox.is-pannable img { cursor: grab; }
+.ggt-lightbox.is-dragging, .ggt-lightbox.is-dragging img { cursor: grabbing; }
+/* Obsidian（尤其手机上）、主题给所有按钮设了底色、字号，多写一遍类名压过去 */
+.ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close {
+  position: absolute;
+  top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)));
+  right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)));
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 24px;
+  line-height: 36px;
+  text-align: center;
+  cursor: pointer;
+}
+.ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
 .ggt-content img { cursor: zoom-in; }
 
 /* 实时预览里格子不在 .markdown-rendered 下面，Obsidian 给行内代码的样式套不上：照它的写法补一份（阅读视图里本来就有） */
