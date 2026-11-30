@@ -1,8 +1,8 @@
 /** 实时预览、阅读视图共用：用 Obsidian 的能力（Markdown 渲染、图标、设置）拼出编辑器的宿主 */
 
-import { rankLinkTargets } from "../core/link-rank";
+import { headingCandidates, rankLinkTargets } from "../core/link-rank";
 import { type ColorMemory, pushRecent } from "../core/color-palette";
-import { type App, type Component, type HoverParent, Keymap, MarkdownRenderer, Menu, Notice, requestUrl, setIcon, type TFile } from "obsidian";
+import { type App, type Component, type HoverParent, Keymap, MarkdownRenderer, Menu, Notice, requestUrl, setIcon, stripHeadingForLink, type TFile } from "obsidian";
 import type { EditorHost, MenuItem, TableEditor } from "../editor/editor";
 import { t } from "../editor/i18n";
 import { guardEditorHotkeys } from "./keys";
@@ -280,6 +280,11 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
             .sort((a, b) => b.stat.mtime - a.stat.mtime)
             .map((f) => ({ file: f, name: f.extension === "md" ? f.basename : f.name, folder: f.parent && f.parent.path !== "/" ? f.parent.path : "", isNote: f.extension === "md" }));
           return rankLinkTargets(files, query, 12).map((x) => app.metadataCache.fileToLinktext(x.file, sourcePath, true));
+        },
+        // [[笔记# 补全：标题从 Obsidian 的缓存里取，链接用它自己的方法生成，和正文里补全出来的一样
+        suggestHeadings: (path) => {
+          const file = app.metadataCache.getFirstLinkpathDest(path, sourcePath);
+          return headingCandidates((file && app.metadataCache.getFileCache(file)?.headings) ?? [], stripHeadingForLink);
         },
         // # 补全：库里已有的标签
         suggestTags: (query) => {
