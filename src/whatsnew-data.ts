@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.32.2",
+  "date": "2026-11-30",
+  "zh": "### 修复\n- 笔记从外面更新后（比如从别的设备同步过来，或被其他软件、插件修改），如果光标正好在表格附近，接着改格子，内容可能会丢：表格里显示的是新内容，笔记里存的还是旧内容，也没有提示。原因是 Obsidian 自己的表格会在后台打开一个看不见的编辑框，拦下这次修改，之后又没能写进笔记。现在写入前会先把它关掉。\n- 按住 ⌘ / Ctrl，鼠标停在格子里的链接上时，会弹出两个叠在一起的预览。现在只弹一个，和 Obsidian 自己的表格一样：默认不用按 ⌘ / Ctrl，也可以在「页面预览」里改「预览模式」的设置。",
+  "en": "### Fixed\n- Edits to a cell could be lost after the note was updated from outside (for example, synced from another device, or changed by another app or plugin) while the cursor was near the table: the table showed the new text, but the note still had the old text, with no warning. Obsidian's own table opened a hidden editor in the background, blocked the edit, then failed to write it to the note. That hidden editor is now closed before anything is written.\n- Holding ⌘ / Ctrl and hovering over a link in a cell opened two previews on top of each other. Only one opens now, as in Obsidian's own tables: by default you don't need to hold ⌘ / Ctrl, and you can change this for Reading view in the Page preview settings."
+ },
+ {
   "version": "0.32.1",
   "date": "2026-11-30",
   "zh": "### 修复\n- 编辑格子时输入 `[[#`，现在会列出当前笔记的标题；输入 `[[笔记#`，会列出那篇笔记的标题（#25）。继续打字可以筛选，↑↓ 选、回车插入。插入的链接和 Obsidian 在正文里补全的一样，标题里有看不见的字符时也能正常跳转。以前一打 `#`，补全列表就没了。\n- 链接还没写完时，输入空格和 `#`（比如 `[[笔记 #`），不再弹出标签列表。\n- 补全列表比较长时，用 ↑↓ 选，列表会跟着滚动。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-26",
   "zh": "### 改进\n- 表格菜单里不能用的项不再只是灰着、不说原因（B 站反馈，以为是收费版才能用）。没东西可清的「所有列恢复自动宽度」「清除所有颜色」「自动列宽」「清空内容」「不合计」不再出现，等设过列宽、上过色、写过字、设过合计才有；「增加缩进」「减少缩进」只显示能用的那个。条件不直观的（表头行数、折叠表格、合并单元格、排序、复制表头行、多选时加勾选框）还是灰的，但鼠标停上去会说明原因，点一下也会弹提示，手机上同样能看到。\n- 「更新内容」窗口底部加了一行支持说明和「请我喝杯咖啡」按钮（打开爱发电），旁边「好的」关窗。只在这个窗口里出现，不另外弹。\n\n### 修复\n- 用模板新建笔记（Templater、首页看板、日记插件）时，诊断会误报「内容一次少了三成以上」：模板里的 `<% … %>` 换成日期、链接后变短了。现在模板展开不算删减；同时真删掉了正文的照样会提示。",
   "en": "### Changed\n- Menu items that can't be used no longer just sit there greyed out without a reason (reported on Bilibili: a user thought they were paid features). \"Auto width for all columns\", \"Clear all colors\", \"Auto width\", \"Clear contents\" and \"No total\" only appear when there's something to reset or clear; of \"Indent\" and \"Outdent\" only the one that applies is shown. Items whose conditions aren't obvious (header rows, fold table, merge cells, sort, duplicate the header row, checkbox with several cells selected) are still greyed out, but hovering shows why and clicking shows a notice, so it works on phones too.\n- The \"What's new\" window now ends with a short note and a \"Buy me a coffee\" button (opens afdian), next to \"Got it\" to close it. It only appears in that window, never as a separate popup.\n\n### Fixed\n- Creating a note from a template (Templater, a home dashboard, a daily-notes plugin) could trigger a false diagnostics warning that the note lost over 30% of its content, because `<% … %>` was replaced with shorter dates and links. Template expansion no longer counts as a loss; if real text disappears at the same time it still warns."
- },
- {
-  "version": "0.28.0",
-  "date": "2026-11-25",
-  "zh": "### 新增\n- 诊断记录（只在电脑端，设置 →「诊断」）：笔记突然变空、被大量删减或疑似被拼坏时，自动在本机保存变化前后的副本和最近的读写事件，看起来不是你自己改的会弹提示，可以一键恢复为新笔记。平时只在内存里记事件，不含笔记内容；全部存在库外的 Obsidian 应用数据目录，不上传、不被 git 或网盘同步。表格写回也会记一笔（只记改了几处，不记内容）。另有「详细诊断」和「导出诊断包」，方便把问题发给开发者排查（群友反馈笔记被写坏、清空）。\n- 更新后提示更新内容：插件更新后右下角提示一下更新到了哪个版本，点「查看更新内容」看这次改了什么；隔了几版才打开也只提示一次，列出这期间的全部版本。不想看可以在设置里关掉，命令面板的「查看更新内容」随时能看。",
-  "en": "### Added\n- Diagnostics (desktop only, Settings → \"Diagnostics\"): if a note suddenly becomes empty, loses a large part or looks garbled, copies from before and after plus recent read/write events are saved on this computer; if it doesn't look like your own edit, a notice offers to restore it as a new note. Day to day only events are kept in memory, never note content; everything stays in Obsidian's app data folder outside the vault, never uploaded and untouched by git or cloud sync. Table write-backs are noted too (how many changes, not the content). \"Detailed diagnostics\" and \"Export diagnostics\" help send a problem to the developer (reports of notes being garbled or emptied).\n- What's new after updating: after the plugin updates, a notice in the bottom right says which version it is now; click \"What's new\" to see what changed. If you skipped a few versions it shows once, listing all of them. Turn it off in settings, or run \"Show what's new\" from the command palette any time."
  }
 ];

@@ -2,6 +2,12 @@
 
 gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。English: [CHANGELOG.md](CHANGELOG.md).
 
+## [0.32.2] - 2026-11-30
+
+### 修复
+- 笔记从外面更新后（比如从别的设备同步过来，或被其他软件、插件修改），如果光标正好在表格附近，接着改格子，内容可能会丢：表格里显示的是新内容，笔记里存的还是旧内容，也没有提示。原因是 Obsidian 自己的表格会在后台打开一个看不见的编辑框，拦下这次修改，之后又没能写进笔记。现在写入前会先把它关掉。
+- 按住 ⌘ / Ctrl，鼠标停在格子里的链接上时，会弹出两个叠在一起的预览。现在只弹一个，和 Obsidian 自己的表格一样：默认不用按 ⌘ / Ctrl，也可以在「页面预览」里改「预览模式」的设置。
+
 ## [0.32.1] - 2026-11-30
 
 ### 修复
@@ -513,7 +519,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.32.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.32.2...HEAD
+[0.32.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.32.1...0.32.2
 [0.32.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.32.0...0.32.1
 [0.32.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.31.3...0.32.0
 [0.31.3]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.31.2...0.31.3

@@ -196,11 +196,13 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
         openLink: (href, ev) => {
           void app.workspace.openLinkText(href, sourcePath, Keymap.isModEvent(ev));
         },
-        // 悬停预览：和笔记里的链接一样（实时预览里要按住 ⌘/Ctrl，按「页面预览」设置）
+        // 悬停预览：和 Obsidian 自己的表格一样，格子里的链接按「预览模式」算（默认不用按 ⌘/Ctrl，按「页面预览」设置）。
+        // Obsidian 在外层也会给渲染出来的链接弹一次，不拦住就弹出两个叠在一起
         hoverLink: (event, linktext, targetEl) => {
+          event.stopPropagation();
           app.workspace.trigger("hover-link", {
             event,
-            source: "editor",
+            source: "preview",
             hoverParent,
             targetEl,
             linktext,

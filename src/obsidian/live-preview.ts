@@ -5,7 +5,7 @@
  * 只动顶格写的表格（规则见 core/find.ts），其余照旧由 Obsidian 显示。
  */
 
-import { EditorSelection, EditorState, type Extension, Prec, RangeSetBuilder, StateEffect, StateField, type Text, Transaction } from "@codemirror/state";
+import { EditorSelection, EditorState, type Extension, Prec, RangeSetBuilder, StateEffect, StateField, type Text, Transaction, type TransactionSpec } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { redo, undo } from "@codemirror/commands";
 import { Component, editorInfoField, editorLivePreviewField } from "obsidian";
@@ -182,6 +182,25 @@ function noteTableWrite(view: EditorView, kind: string, changes: number): void {
   d.log("table-write", { file: view.state.field(editorInfoField, false)?.file?.path, kind, changes, len: view.state.doc.length });
 }
 
+/**
+ * 表格写笔记都走这里。Obsidian 在背后还留着自己的表格：笔记从外面换了内容（同步、别的软件或插件改文件）、光标正好在表格附近时，
+ * 它会把光标放进自己的格子里，打开一个看不见的格子编辑框。这时我们改同一格，它会拦下这次改动、晚一点再交给那个编辑框写，
+ * 结果光标位置超出范围报错，改动就丢了，我们也收不到错误（cellSanitizerPlugin，1.15.1）。
+ * 所以写之前先把它关掉；关不掉就不经过拦截直接写。不能等拦下了再补写：它晚一点可能又写一次，内容就重复了
+ */
+function writeDoc(view: EditorView, spec: TransactionSpec): void {
+  const info = view.state.field(editorInfoField, false);
+  const native = (info?.editor as { editorComponent?: { tableCell?: unknown; destroyTableCell?: () => void } } | undefined)?.editorComponent;
+  if (native?.tableCell) {
+    try {
+      native.destroyTableCell?.();
+    } catch (e) {
+      console.error("gogoga-table: close native table cell failed", e);
+    }
+  }
+  view.dispatch(native?.tableCell ? { ...spec, filter: false } : spec);
+}
+
 /** 这个编辑器现在在文件里哪几行：按它在文档里的位置找回所在的表格 */
 function blockAt(view: EditorView, dom: HTMLElement): { block: TableBlock; from: number; to: number } | null {
   let pos: number;
@@ -208,7 +227,7 @@ function writeBack(view: EditorView, dom: HTMLElement, table: Table): void {
   cursorBesideTable(view, at);
   // 只写回变了的那几个字：Obsidian 背后的原生表格才走局部更新，不整张重建（大表上差几倍）
   const changes = diffText(old, text, at.from);
-  view.dispatch({ changes, userEvent: "input.table" });
+  writeDoc(view, { changes, userEvent: "input.table" });
   noteTableWrite(view, "cell", changes.length);
 }
 
@@ -248,7 +267,7 @@ function indentAt(view: EditorView, dom: HTMLElement, dir: 1 | -1): void {
   if (!next) return;
   cursorBesideTable(view, at);
   const changes = diffText(doc.toString(), next.join("\n"));
-  view.dispatch({ changes, userEvent: "input.table" });
+  writeDoc(view, { changes, userEvent: "input.table" });
   noteTableWrite(view, dir > 0 ? "indent" : "outdent", changes.length);
 }
 
@@ -266,7 +285,7 @@ function removeTable(view: EditorView, dom: HTMLElement): void {
   const before = from > 0 ? doc.lineAt(from - 1) : null;
   const after = to < doc.length ? doc.lineAt(to) : null;
   if (before && after && before.text.trim() === "" && after.text.trim() === "") to = Math.min(doc.length, after.to + 1);
-  view.dispatch({ changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: "delete.table" });
+  writeDoc(view, { changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: "delete.table" });
   noteTableWrite(view, "remove", 1);
   view.focus();
 }
