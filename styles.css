@@ -499,7 +499,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 /* 勾选框：和 Obsidian 任务列表的勾选框一个样子 */
 .ggt-content .ggt-check { margin: 0 6px 0 0; vertical-align: -2px; cursor: pointer; }
 .ggt-check-text > p { display: inline; }
-.ggt-check:checked + .ggt-check-text { color: var(--text-faint); text-decoration: line-through; }
+/* 只划勾选框旁边那一行（wrapCheckedLine 包出来的） */
+.ggt-check:checked + .ggt-check-text .ggt-check-line { color: var(--text-faint); text-decoration: line-through; }
 
 /* 编辑格子时的 [[ 链接、# 标签补全 */
 .ggt-suggest { position: fixed; z-index: var(--layer-menu, 65); min-width: 200px; max-width: 360px; max-height: 280px; overflow-y: auto; padding: 4px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); background: linear-gradient(var(--menu-background, var(--background-primary, #fff)), var(--menu-background, var(--background-primary, #fff))), var(--background-primary, #fff); backdrop-filter: var(--menu-backdrop-filter, none); box-shadow: var(--shadow-l, 0 8px 24px rgba(0, 0, 0, 0.16)); font-size: var(--font-ui-small, 13px); }
@@ -611,6 +612,13 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-content li > p { margin: 0; }
 .ggt-content .list-bullet { margin-inline-start: -0.9em; }
 .ggt-content ul > li.task-list-item, .ggt-content ol > li.task-list-item { margin-inline-start: 0; }
+/* 待办列表（- [ ]）：Obsidian 把复选框往左挪 1.5 个复选框宽，上面收窄过的缩进不够它挪，会压到格子边框（群友反馈）。
+   缩进改成正好一个复选框加间距，复选框和开头直接写的 [ ] 左边对齐，文字的间距也一样；折行的字和第一行对齐 */
+.ggt .ggt-cell .ggt-content ul.contains-task-list { padding-inline-start: calc(var(--checkbox-size, 16px) + 6px); }
+.ggt .ggt-cell .ggt-content ul.contains-task-list > li.task-list-item > input.task-list-item-checkbox,
+.ggt .ggt-cell .ggt-content ul.contains-task-list > li.task-list-item > p > input.task-list-item-checkbox {
+  margin-inline: calc((var(--checkbox-size, 16px) + 6px) * -1) 6px;
+}
 
 /* 列表项下面的表格（实时预览）：按缩进层数往右挪，和列表项的文字对齐 */
 .markdown-source-view.mod-cm6 .cm-content > .ggt-lp.is-in-list { padding-inline-start: calc(var(--list-indent, 2.25em) * var(--ggt-depth, 1)); }

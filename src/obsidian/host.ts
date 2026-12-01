@@ -187,9 +187,7 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       // 悬停预览挂在这里（Obsidian 把弹出的预览记在 hoverPopover 上）
       const hoverParent: HoverParent = { hoverPopover: null };
       return {
-        renderMarkdown: (el, md) => {
-          void MarkdownRenderer.render(app, md, el, sourcePath, owner);
-        },
+        renderMarkdown: (el, md) => MarkdownRenderer.render(app, md, el, sourcePath, owner),
         setIcon: (el, name) => setIcon(el, name),
         notice: (message) => new Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏

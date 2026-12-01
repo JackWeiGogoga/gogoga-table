@@ -187,6 +187,7 @@ async function exportProcessor(
         const p = MarkdownRenderer.render(app, md, cell, ctx.sourcePath, child);
         local.push(p);
         promises?.push(p);
+        return p;
       };
     }
     const editor = new TableEditor(holder, table, host);
