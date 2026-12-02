@@ -117,6 +117,29 @@ class TableWidget extends WidgetType {
 
 /** 搜索、跳转把选区放进了表格（随后被挪出来）：原来选中的是文档里 [from, to]，所在表格从 tableFrom 开始 */
 const revealEffect = StateEffect.define<{ tableFrom: number; from: number; to: number }>();
+/** 光标落进表格又要滚动时（被挪出表格之前）想看的位置：表格自己把那一行滚进视野 */
+const rowEffect = StateEffect.define<{ tableFrom: number; pos: number }>();
+
+/** 表格第 r 行滚进编辑器视野（已经看得见就不动）；表格还没画出来返回 false */
+function scrollRowIntoView(view: EditorView, tableFrom: number, r: number): boolean {
+  let node: Node | null = null;
+  try {
+    node = view.domAtPos(tableFrom + 1).node;
+  } catch {
+    return false;
+  }
+  const el = node.instanceOf(HTMLElement) ? node : node.parentElement;
+  const wrap = el?.closest(".ggt-lp") ?? el?.querySelector(".ggt-lp") ?? null;
+  const cell = wrap?.querySelector<HTMLElement>(`.ggt-cell[data-r="${r}"]`) ?? wrap?.querySelector<HTMLElement>(".ggt-cell");
+  if (!cell) return false;
+  const box = view.scrollDOM.getBoundingClientRect();
+  const c = cell.getBoundingClientRect();
+  // 上面留出吸顶表头的高度
+  const head = r > 0 ? (wrap?.querySelector("thead")?.getBoundingClientRect().height ?? 0) : 0;
+  if (c.top < box.top + head) view.scrollDOM.scrollTop -= box.top + head - c.top + 8;
+  else if (c.bottom > box.bottom) view.scrollDOM.scrollTop += c.bottom - box.bottom + 8;
+  return true;
+}
 
 /**
  * 文档里 [from, to] 落在表格的哪一格、是这格里第几处这段字（按源码数）。表头是第 0 行，分隔行不算；
@@ -429,12 +452,24 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
         return EditorSelection.range(anchor, head);
       });
       if (!moved) return tr;
+      // 要滚动的话，滚到原来想去的地方（表格里），别滚到挪出去的光标：表格比窗口高时，光标在表格下面一行，
+      // 一滚就跳到表格底部（B 站反馈：大表格中下部改完格子，画面跳到底部）
+      // 表格是一整块，交给编辑器滚只会对齐到整块的顶或底：记下要看的那一行，由表格自己滚（已经看得见就不动）
+      const scroll: StateEffect<unknown>[] = [];
+      if (append || tr.scrollIntoView) {
+        deco.between(main.head, main.head, (from, to, value) => {
+          if ((value.spec as { widget?: unknown }).widget && main.head >= from && main.head <= to) {
+            scroll.push(rowEffect.of({ tableFrom: from, pos: main.head }));
+            return false;
+          }
+          return undefined;
+        });
+      }
       if (append) {
         return {
           changes: { from: doc.length, insert: "\n" },
           selection: EditorSelection.create(ranges, tr.state.selection.mainIndex),
-          effects: tr.effects,
-          scrollIntoView: true,
+          effects: [...tr.effects, ...scroll],
           annotations: [Transaction.userEvent.of("input.table")],
         };
       }
@@ -442,8 +477,7 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
       return {
         changes: tr.changes,
         selection: EditorSelection.create(ranges, tr.state.selection.mainIndex),
-        effects: reveal ? [...tr.effects, revealEffect.of(reveal)] : tr.effects,
-        scrollIntoView: tr.scrollIntoView,
+        effects: reveal ? [...tr.effects, revealEffect.of(reveal), ...scroll] : [...tr.effects, ...scroll],
         annotations: tr.annotation(Transaction.userEvent) ? [Transaction.userEvent.of(tr.annotation(Transaction.userEvent) as string)] : [],
       };
     }),
@@ -531,7 +565,23 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
       wrap?.ggtEditor?.showMatch(where.r, where.c, where.text, where.k);
     });
   });
-  return [field, keepCursorOut, blockReformat, revealListener];
+  const rowListener = EditorView.updateListener.of((u) => {
+    let hit: { tableFrom: number; pos: number } | null = null;
+    for (const tr of u.transactions) for (const e of tr.effects) if (e.is(rowEffect)) hit = e.value;
+    if (!hit) return;
+    const { tableFrom, pos } = hit;
+    const doc = u.state.doc;
+    const idx = doc.lineAt(pos).number - doc.lineAt(tableFrom).number;
+    const r = idx <= 1 ? 0 : idx - 1;
+    const view = u.view;
+    // 等这次更新画完；表格不在视野里（还没建出来）就先把表格开头滚过来，再找那一行
+    view.dom.win.requestAnimationFrame(() => {
+      if (scrollRowIntoView(view, tableFrom, r)) return;
+      view.dispatch({ effects: EditorView.scrollIntoView(tableFrom, { y: "start" }) });
+      view.dom.win.requestAnimationFrame(() => view.dom.win.requestAnimationFrame(() => scrollRowIntoView(view, tableFrom, r)));
+    });
+  });
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener];
 }
 
 /** 文档里 [from, to] 这几行当成一张表解析，连同每行前面的缩进和 >（解析不了返回 null） */
