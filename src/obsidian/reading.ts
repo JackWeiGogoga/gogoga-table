@@ -6,6 +6,7 @@
  * 一处都找不到说明文件在别处改过，不写，并把编辑器换回文件里现在的内容，免得两边对不上。
  */
 
+import { withFootnotes } from "./host";
 import { type App, MarkdownRenderChild, type MarkdownPostProcessorContext, MarkdownRenderer, MarkdownView, TFile } from "obsidian";
 import { blankLine, blockTable, findTables, type TableBlock, writeBlock } from "../core/find";
 import { parseRef, type Table } from "../core/table";
@@ -184,7 +185,7 @@ async function exportProcessor(
     const host = factory.host(ctx.sourcePath, child, { onChange: () => {}, readonly: true });
     if (host.renderMarkdown) {
       host.renderMarkdown = (cell, md) => {
-        const p = MarkdownRenderer.render(app, md, cell, ctx.sourcePath, child);
+        const p = MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
         local.push(p);
         promises?.push(p);
         return p;

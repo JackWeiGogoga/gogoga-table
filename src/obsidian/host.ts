@@ -2,7 +2,8 @@
 
 import { headingCandidates, rankLinkTargets } from "../core/link-rank";
 import { type ColorMemory, pushRecent } from "../core/color-palette";
-import { type App, type Component, type HoverParent, Keymap, MarkdownRenderer, Menu, Notice, requestUrl, setIcon, stripHeadingForLink, type TFile } from "obsidian";
+import { type App, type Component, type HoverParent, Keymap, MarkdownRenderer, MarkdownView, Menu, Notice, requestUrl, setIcon, stripHeadingForLink, type TFile } from "obsidian";
+import { footnoteIndex, type FootnoteIndex, hasFootnote, markFootnotes } from "./footnote";
 import type { EditorHost, MenuItem, TableEditor } from "../editor/editor";
 import { t } from "../editor/i18n";
 import { guardEditorHotkeys } from "./keys";
@@ -160,6 +161,61 @@ function keepMenu(menu: Menu): void {
   });
 }
 
+/** 打开着这篇笔记的视图（先找当前的） */
+function viewOf(app: App, sourcePath: string): MarkdownView | null {
+  const active = app.workspace.getActiveViewOfType(MarkdownView);
+  if (active?.file?.path === sourcePath) return active;
+  for (const leaf of app.workspace.getLeavesOfType("markdown")) {
+    const v = leaf.view;
+    if (v instanceof MarkdownView && v.file?.path === sourcePath) return v;
+  }
+  return null;
+}
+
+let lastIndex: { text: string; idx: FootnoteIndex } | null = null;
+/** 格子里有脚注时，按整篇笔记的顺序换成上标（#27）；拿不到笔记内容就照原样 */
+export function withFootnotes(app: App, sourcePath: string, md: string): string {
+  if (!hasFootnote(md)) return md;
+  const v = viewOf(app, sourcePath);
+  const text = v ? (v.getMode() === "source" ? v.editor.getValue() : v.data) : null;
+  if (typeof text !== "string") return md;
+  if (lastIndex?.text !== text) lastIndex = { text, idx: footnoteIndex(text) };
+  return markFootnotes(md, lastIndex.idx);
+}
+
+/** 点格子里的脚注：阅读视图滚到底下脚注列表里那一条；实时预览跳到脚注定义那一行（行内脚注没有定义，不跳） */
+export function openFootnote(app: App, sourcePath: string, n: number, id: string | null): void {
+  const v = viewOf(app, sourcePath);
+  if (!v) return;
+  if (v.getMode() === "preview") {
+    const item = () => v.containerEl.querySelectorAll<HTMLElement>(".markdown-reading-view .footnotes li")[n - 1];
+    const hit = item();
+    if (hit) {
+      hit.scrollIntoView({ block: "center" });
+      return;
+    }
+    // 阅读视图只画看得见的那一段：脚注列表在笔记最后，先按行号滚过去，等画出来再对准那一条
+    const text = v.data;
+    const line = (id ? footnoteIndex(text).defLine.get(id) : undefined) ?? text.split("\n").length - 1;
+    (v.previewMode as unknown as { applyScroll?: (line: number) => void }).applyScroll?.(line);
+    let tries = 0;
+    const again = () => {
+      const el = item();
+      if (el) el.scrollIntoView({ block: "center" });
+      else if (++tries < 20) window.setTimeout(again, 50);
+    };
+    window.setTimeout(again, 50);
+    return;
+  }
+  if (!id) return;
+  const text = v.editor.getValue();
+  const line = (lastIndex?.text === text ? lastIndex.idx : footnoteIndex(text)).defLine.get(id);
+  if (line === undefined) return;
+  v.editor.setCursor({ line, ch: 0 });
+  v.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
+  v.editor.focus();
+}
+
 /** 本地时间的 YYYYMMDDHHmmss（和 Obsidian 粘贴图片的文件名一样） */
 function stamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -187,7 +243,8 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       // 悬停预览挂在这里（Obsidian 把弹出的预览记在 hoverPopover 上）
       const hoverParent: HoverParent = { hoverPopover: null };
       return {
-        renderMarkdown: (el, md) => MarkdownRenderer.render(app, md, el, sourcePath, owner),
+        renderMarkdown: (el, md) => MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
+        openFootnote: (n, id) => openFootnote(app, sourcePath, n, id),
         setIcon: (el, name) => setIcon(el, name),
         notice: (message) => new Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏
