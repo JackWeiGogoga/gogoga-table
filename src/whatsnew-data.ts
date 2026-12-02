@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.33.2",
+  "date": "2026-12-02",
+  "zh": "### 修复\n- 格子里的脚注显示不出来（#27）：`[^1]` 只显示成一个普通的「1」；行内脚注 `^[…]` 编号总从 1 算起，格子里还多出一个脚注列表。现在两种都显示成上标，编号和阅读视图一样按整篇笔记的顺序排。鼠标停在上标上能看到脚注内容；点一下，编辑模式里跳到脚注定义那一行，阅读模式里滚到笔记底部对应的那条脚注。\n- 在比窗口还高的大表格里编辑，画面有时会突然跳到表格底部（B 站反馈）。现在光标被移出表格时，画面停在原处；要滚的话，只滚到你要看的那一行。",
+  "en": "### Fixed\n- Footnotes in cells didn't work (#27): `[^1]` showed as a plain \"1\", and inline footnotes (`^[…]`) were always numbered from 1 and added their own footnote list inside the cell. Both now show as superscripts, numbered in note order like reading view. Hover over one to see the footnote; click it to jump to the footnote definition in Live Preview, or to the matching footnote at the bottom of the note in reading view.\n- Editing a table taller than the window could make the view jump to the bottom of the table (user feedback). The view now stays where it is when the cursor is moved out of the table, and only scrolls to the row you were going to."
+ },
+ {
   "version": "0.33.1",
   "date": "2026-12-01",
   "zh": "### 修复\n- 把带颜色的文字粘到另一段带颜色的文字里，会露出 `<span …>`（群友反馈）。荧光笔、下划线也会这样；加粗、斜体、高亮和删除线粘到同类格式里，粘进去的文字反而没有格式。现在格式一样就合并成一段，颜色不同就各自保留；高亮里面再粘高亮，颜色以外面的为准。\n- 以前已经套了两层的文字，现在也能正常显示，不用手动改。从里面复制时，不会再越套越多。\n- 选区从带格式的文字末尾开始、选到后面的普通文字时，不再多复制一个收尾标签。\n- 格子里的待办列表（`- [ ]`），复选框会往左偏，离边框太近，甚至贴在边框上（群友反馈）。现在和格子开头直接写的 `[ ]` 左对齐，和文字的间距也一样；文字换行后和第一行对齐。\n- 格子开头的 `[x]` 现在只划掉复选框旁边的那一行，不再连后面几行和下面的列表一起划掉（群友反馈）。第一行的加粗、颜色等格式延续到下一行时，也不会受影响。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-28",
   "zh": "### 修复\n- 打开 Obsidian 的「从右到左」后，表格的操作是反的（#23）。表格从右往左排时，下面这些现在都按屏幕上的方向来：\n  - 方向键：按 ← 去屏幕左边那一格；编辑时光标到了一端再按方向键，跳到那一边的格子。\n  - 拖列宽：拖每一列左边那条线，往左拖变宽（以前改的是旁边那一列）。\n  - 行手柄在表格右边外面，整表菜单按钮在右上角，填充柄在选中格的左下角，加一列的按钮在左边。\n  - 冻结首列贴在右边；横向滚动时两边的渐隐、浮动的横向滚动条跟着表格走。\n  - 菜单里的「在左侧插入列」「左移一列」等按屏幕上的左右来做。\n  - 用鼠标、手指框选，拖填充柄，拖列换顺序，也都按从右往左算。",
   "en": "### Fixed\n- With Obsidian's \"Right-to-left (RTL)\" setting on, table interactions were reversed (#23). When a table is laid out right to left, these now follow the direction on screen:\n  - Arrow keys: ← moves to the cell on the left of the screen; while editing, an arrow key at that end of the text jumps to the cell on that side.\n  - Column widths: drag a column's left edge, and dragging left widens it (before, the neighboring column changed).\n  - The row handle sits outside the table's right edge, the table menu button at the top-right corner, the fill handle at the bottom-left of the selection, and the add-column button on the left.\n  - A frozen first column sticks to the right; the side fades and the floating horizontal scrollbar follow the table when it scrolls sideways.\n  - Menu items such as \"Insert column left\" and \"Move column left\" use left and right as seen on screen.\n  - Selecting cells with the mouse or a finger, dragging the fill handle and dragging columns to reorder them all work right to left."
- },
- {
-  "version": "0.30.1",
-  "date": "2026-11-28",
-  "zh": "### 改进\n- 编辑格子时（开着「编辑格子时直接显示格式」），`[[笔记]]`、`[文字](网址)` 这些链接显示成链接色，`[[`、`]]` 变淡，和 Obsidian 编辑器里一样；正在打的 `[[…` 也是链接色（B 站反馈）。\n- 输入 `[[` 的补全里，名字差不多时笔记排在图片等附件前面，没打字时按最近修改排（B 站反馈）。\n\n### 修复\n- 编辑格子时选中文字再粘贴网址或本地文件路径，现在会变成 `[文字](网址)`，和 Obsidian 自带的表格一样（B 站反馈）。没选中文字时照常粘贴。\n- 宽表格铺到窗口右边时，可视区底部浮出的横向滚动条会盖住右下角的状态栏。现在滚动条抬到状态栏上面，状态栏照常能点（#21，感谢 @zlzhang96）。",
-  "en": "### Changed\n- While editing a cell (with \"Show formatting while editing a cell\" on), links such as `[[note]]` and `[text](url)` are shown in the link color with faded `[[` and `]]`, like in Obsidian's editor, including a `[[…` you're still typing (reported on Bilibili).\n- In the `[[` suggestions, notes now come before images and other attachments with similar names, and with nothing typed yet they're listed by most recently modified (reported on Bilibili).\n\n### Fixed\n- Selecting text in a cell and pasting a URL or a local file path now turns it into `[text](url)`, as in Obsidian's own tables (reported on Bilibili). Without a selection it pastes as before.\n- When a wide table reached the right edge of the window, the floating horizontal scrollbar at the bottom of the view covered the status bar in the bottom-right corner. It now sits above the status bar, which stays clickable (#21, thanks @zlzhang96)."
  }
 ];
