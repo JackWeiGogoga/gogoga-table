@@ -4,6 +4,11 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-03
+
+### 新增
+- 设置里可以给所有表格定默认的文字大小和对齐方式了（#27），在「行距」下面：「文字大小」有很小、小、正常、大、很大五档，「对齐方式」有左对齐、居中、右对齐。没单独设过整表文字大小的表格、没设过对齐的列，都按这里显示；单独设过的不受影响。这两项只改显示，不往笔记里写，所以没装插件时这些列还是左对齐。默认文字大小不是「正常」时，可以在表格左上角菜单里把单张表设回「正常」；选和默认一样的那档，这张表就重新跟着设置走。
+
 ## [0.33.2] - 2026-12-02
 
 ### 修复
@@ -545,7 +550,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.33.2...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.0...HEAD
+[0.34.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.33.2...0.34.0
 [0.33.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.33.1...0.33.2
 [0.33.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.33.0...0.33.1
 [0.33.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.32.2...0.33.0

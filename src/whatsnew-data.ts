@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.34.0",
+  "date": "2026-12-03",
+  "zh": "### 新增\n- 设置里可以给所有表格定默认的文字大小和对齐方式了（#27），在「行距」下面：「文字大小」有很小、小、正常、大、很大五档，「对齐方式」有左对齐、居中、右对齐。没单独设过整表文字大小的表格、没设过对齐的列，都按这里显示；单独设过的不受影响。这两项只改显示，不往笔记里写，所以没装插件时这些列还是左对齐。默认文字大小不是「正常」时，可以在表格左上角菜单里把单张表设回「正常」；选和默认一样的那档，这张表就重新跟着设置走。",
+  "en": "### Added\n- Default text size and alignment for all tables (#27), in settings below Row spacing. Text size has five steps from Smallest to Largest; Alignment can be Left, Center or Right. Tables without their own Table text size, and columns without their own alignment, use these settings; tables and columns you've set yourself keep their settings. Display only — nothing is written to your notes, so without the plugin these columns are left-aligned. When the default text size isn't Normal, you can set a single table back to Normal from its table menu; picking the same size as the default makes the table follow the setting again."
+ },
+ {
   "version": "0.33.2",
   "date": "2026-12-02",
   "zh": "### 修复\n- 格子里的脚注显示不出来（#27）：`[^1]` 只显示成一个普通的「1」；行内脚注 `^[…]` 编号总从 1 算起，格子里还多出一个脚注列表。现在两种都显示成上标，编号和阅读视图一样按整篇笔记的顺序排。鼠标停在上标上能看到脚注内容；点一下，编辑模式里跳到脚注定义那一行，阅读模式里滚到笔记底部对应的那条脚注。\n- 在比窗口还高的大表格里编辑，画面有时会突然跳到表格底部（B 站反馈）。现在光标被移出表格时，画面停在原处；要滚的话，只滚到你要看的那一行。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-28",
   "zh": "### 改进\n- 开着「单击格子直接编辑」时，点一下格子，光标落在点的那个字旁边，不再总是跑到最后；想改中间的字点一下就行（B 站反馈）。双击进编辑还是放在最后。",
   "en": "### Changed\n- With \"Edit a cell with a single click\" on, the cursor now lands where you click instead of always at the end, so you can change text in the middle with one click (reported on Bilibili). Double-clicking still puts the cursor at the end."
- },
- {
-  "version": "0.31.0",
-  "date": "2026-11-28",
-  "zh": "### 修复\n- 打开 Obsidian 的「从右到左」后，表格的操作是反的（#23）。表格从右往左排时，下面这些现在都按屏幕上的方向来：\n  - 方向键：按 ← 去屏幕左边那一格；编辑时光标到了一端再按方向键，跳到那一边的格子。\n  - 拖列宽：拖每一列左边那条线，往左拖变宽（以前改的是旁边那一列）。\n  - 行手柄在表格右边外面，整表菜单按钮在右上角，填充柄在选中格的左下角，加一列的按钮在左边。\n  - 冻结首列贴在右边；横向滚动时两边的渐隐、浮动的横向滚动条跟着表格走。\n  - 菜单里的「在左侧插入列」「左移一列」等按屏幕上的左右来做。\n  - 用鼠标、手指框选，拖填充柄，拖列换顺序，也都按从右往左算。",
-  "en": "### Fixed\n- With Obsidian's \"Right-to-left (RTL)\" setting on, table interactions were reversed (#23). When a table is laid out right to left, these now follow the direction on screen:\n  - Arrow keys: ← moves to the cell on the left of the screen; while editing, an arrow key at that end of the text jumps to the cell on that side.\n  - Column widths: drag a column's left edge, and dragging left widens it (before, the neighboring column changed).\n  - The row handle sits outside the table's right edge, the table menu button at the top-right corner, the fill handle at the bottom-left of the selection, and the add-column button on the left.\n  - A frozen first column sticks to the right; the side fades and the floating horizontal scrollbar follow the table when it scrolls sideways.\n  - Menu items such as \"Insert column left\" and \"Move column left\" use left and right as seen on screen.\n  - Selecting cells with the mouse or a finger, dragging the fill handle and dragging columns to reorder them all work right to left."
  }
 ];
