@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.34.2",
+  "date": "2026-12-03",
+  "zh": "### 改进\n- 诊断记录不再看普通笔记了（用户反馈：测试别的插件时弹出「笔记一次少了三成以上」的提示，不知道怎么回事）。平时只看带 `mindmap: true` 的脑图笔记，带表格的普通笔记和其他笔记都不读也不记，别的插件大改一篇笔记时不会再弹提示。改格子时记下的写回事件不变。打开「详细诊断」时才看所有打开着的笔记，这一项排查问题时按开发者的要求打开，7 天后自动关。\n- 笔记出异常时的提示里多了一句「如果是你自己或别的插件改的，可以忽略」，还有两个按钮：「不再提示」，以后只在本机保存副本、不再弹出，设置的「诊断」里新增的「笔记出异常时弹出提示」可以重新打开；「诊断设置」，直接打开设置里的诊断那几行。",
+  "en": "### Changed\n- Diagnostics no longer watch ordinary notes (user feedback: a \"lost over 30% at once\" notice popped up while testing another plugin). By default only mind map notes with `mindmap: true` are watched; notes with tables and other notes are not read or recorded, so another plugin rewriting a note no longer shows a notice. Cell write-backs are still logged as before. Every open note is watched only while **Detailed diagnostics** is on, which you turn on when the developer asks; it turns itself off after 7 days.\n- The notice shown when a note goes wrong now says you can ignore it if you or another plugin made the change, and has two more buttons: **Don't show again** keeps saving copies on this computer without showing the notice (turn it back on with the new **Show a notice when a note goes wrong** setting under Diagnostics), and **Diagnostics settings** opens the diagnostics settings directly."
+ },
+ {
   "version": "0.34.1",
   "date": "2026-12-03",
   "zh": "### 修复\n- 有多行格子、比窗口还高的表格，点勾选或改完格子后，画面会一下跳到笔记底部（群友反馈）。格子里换行多的时候容易遇到，表格在笔记最后、下面显示反向链接时最明显。现在画面停在原处。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-29",
   "zh": "### 修复\n- 打开 Obsidian 的「严格换行」后，格子里用 Shift+回车分的行，退出编辑后会连成一行，实时预览和阅读视图都会（B 站反馈）。现在不管开没开这个设置都照常分行。只改显示，笔记内容不变。",
   "en": "### Fixed\n- With Obsidian's \"Strict line breaks\" setting on, lines in a cell (Shift+Enter) ran together into one line once you stopped editing, in both Live Preview and Reading view (reported on Bilibili). They now always show as separate lines. Only the display changes; your notes stay as they are."
- },
- {
-  "version": "0.31.2",
-  "date": "2026-11-29",
-  "zh": "### 修复\n- 编辑格子时（开着「编辑格子时直接显示格式」），在 `[[` 后面用输入法打字，上屏的字可能还是灰的，没变成链接色（B 站反馈）。现在输入法一上屏就刷新颜色。",
-  "en": "### Fixed\n- While editing a cell (with \"Show formatting while editing a cell\" on), text typed with an input method (such as Chinese pinyin) right after `[[` could stay gray instead of turning the link color (reported on Bilibili). Its color is now refreshed as soon as the input method commits the text."
  }
 ];

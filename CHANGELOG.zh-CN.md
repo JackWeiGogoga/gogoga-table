@@ -4,6 +4,12 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.34.2] - 2026-12-03
+
+### 改进
+- 诊断记录不再看普通笔记了（用户反馈：测试别的插件时弹出「笔记一次少了三成以上」的提示，不知道怎么回事）。平时只看带 `mindmap: true` 的脑图笔记，带表格的普通笔记和其他笔记都不读也不记，别的插件大改一篇笔记时不会再弹提示。改格子时记下的写回事件不变。打开「详细诊断」时才看所有打开着的笔记，这一项排查问题时按开发者的要求打开，7 天后自动关。
+- 笔记出异常时的提示里多了一句「如果是你自己或别的插件改的，可以忽略」，还有两个按钮：「不再提示」，以后只在本机保存副本、不再弹出，设置的「诊断」里新增的「笔记出异常时弹出提示」可以重新打开；「诊断设置」，直接打开设置里的诊断那几行。
+
 ## [0.34.1] - 2026-12-03
 
 ### 修复
@@ -555,7 +561,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.2...HEAD
+[0.34.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.1...0.34.2
 [0.34.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.0...0.34.1
 [0.34.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.33.2...0.34.0
 [0.33.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.33.1...0.33.2

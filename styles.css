@@ -1034,7 +1034,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .gg-whatsnew-fund { display: inline-flex; align-items: center; gap: 6px; }
 .gg-whatsnew-fund-icon { display: inline-flex; }
 .gg-whatsnew-fund-icon svg { width: 16px; height: 16px; }
-.gg-diag-notice-actions { display: flex; gap: 6px; margin-top: 8px; }
+.gg-diag-notice-hint { margin-top: 4px; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.gg-diag-notice-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 /* 右上角的更新提示（whatsnew.ts）：图标 + 插件名 + 版本号小标签，一行亮点，两个按钮；外框还是 Obsidian 的提示 */
 .notice.gg-update-notice { min-width: 260px; max-width: 360px; }
 .gg-update-notice-head { display: flex; align-items: center; gap: 8px; }
