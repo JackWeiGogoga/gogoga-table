@@ -30,7 +30,8 @@ test("读注释：0.5～3 的倍数都认（别人手写、改过的版本写的
   const t = parse('<!-- gogoga-table: {"fs":0.5,"fz":{"B2":3,"A2":"大","A3":9,"B3":1,"ZZ":0.8,"x1":0.8}} -->');
   assert.equal(t.meta.fs, 0.5);
   assert.deepEqual(t.meta.fz, { B2: 3 });
-  assert.equal(parse('<!-- gogoga-table: {"fs":1} -->').meta.fs, undefined);
+  // 明确设成正常（设置里默认不是正常时）要留着
+  assert.equal(parse('<!-- gogoga-table: {"fs":1} -->').meta.fs, 1);
   assert.equal(parse('<!-- gogoga-table: {"fs":"1.2"} -->').meta.fs, undefined);
   assert.equal(parse('<!-- gogoga-table: {"fz":[0.8]} -->').meta.fz, undefined);
 });
@@ -57,4 +58,12 @@ test("截取一片（复制一部分表格）：文字大小按新坐标带上",
   const s = subTable(t, { r1: 1, c1: 1, r2: 2, c2: 1 });
   assert.deepEqual(s.meta.fz, { A2: 0.85 });
   assert.equal(s.meta.fs, 1.15);
+});
+
+test("整表文字大小可以明确设成正常（设置里的默认不是正常时用），null 才去掉", () => {
+  const t = setTableFontSize(parse(), 1);
+  assert.equal(t.meta.fs, 1);
+  assert.match(metaOf(serializeTable(t)), /"fs":1\b/);
+  assert.equal(parse(metaOf(serializeTable(t))).meta.fs, 1);
+  assert.equal(metaOf(serializeTable(setTableFontSize(t, null))), "");
 });

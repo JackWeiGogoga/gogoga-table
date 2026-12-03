@@ -227,6 +227,26 @@ function settingSpecs(hasKeychain: boolean): SettingSpec[] {
       options: zh ? { comfortable: "舒适", compact: "紧凑" } : { comfortable: "Comfortable", compact: "Compact" },
     },
     {
+      key: "fontSize",
+      name: zh ? "文字大小" : "Text size",
+      desc: zh
+        ? "表格默认的文字大小。在表格左上角菜单里单独设过「整表文字大小」的表格不受影响。只改显示，不往笔记里写东西。"
+        : "Default text size for tables. Tables with their own Table text size (set from the table menu) keep it. Display only — nothing is written to your notes.",
+      type: "dropdown",
+      options: zh
+        ? { "0.75": "很小", "0.85": "小", "1": "正常", "1.15": "大", "1.3": "很大" }
+        : { "0.75": "Smallest", "0.85": "Small", "1": "Normal", "1.15": "Large", "1.3": "Largest" },
+    },
+    {
+      key: "align",
+      name: zh ? "对齐方式" : "Alignment",
+      desc: zh
+        ? "没设过对齐的列默认怎么对齐。单独设过对齐的列不受影响。只改显示，不往笔记里写东西；没装插件时这些列还是左对齐。"
+        : "How columns without their own alignment are aligned. Columns you've aligned keep their alignment. Display only — nothing is written to your notes, so without the plugin these columns are left-aligned.",
+      type: "dropdown",
+      options: zh ? { left: "左对齐", center: "居中", right: "右对齐" } : { left: "Left", center: "Center", right: "Right" },
+    },
+    {
       key: "fullWidth",
       name: zh ? "表格默认撑满页面宽度" : "Tables fill the page width",
       desc: zh

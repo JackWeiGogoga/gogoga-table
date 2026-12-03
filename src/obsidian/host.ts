@@ -40,6 +40,10 @@ export interface TableSettings extends SecretSettings {
   strictStyle: boolean;
   /** 格子左右内边距（像素，默认 10）：嫌格子两边空得多可以调小（#14）；「紧凑」行距时最多 8 */
   cellPadX: number;
+  /** 没设整表文字大小的表格用的文字大小（倍数，1 是正常） */
+  fontSize: number;
+  /** 没写对齐的列用的对齐方式 */
+  align: "left" | "center" | "right";
   /** 更新后右下角提示「已更新到 x.y.z」，带「查看更新内容」按钮（core/whatsnew.ts） */
   whatsNew: boolean;
   /** 上次提示过 / 看过的版本 */
@@ -68,6 +72,8 @@ export const DEFAULT_SETTINGS: TableSettings = {
   hideBlankAbove: false,
   strictStyle: true,
   cellPadX: 10,
+  fontSize: 1,
+  align: "left",
   whatsNew: true,
   secretLock: 15,
   secretKeychain: "",
@@ -366,6 +372,8 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
     style: (root) => {
       root.dataset.defPreset = settings().preset;
       root.dataset.defDensity = settings().density;
+      root.dataset.defFs = String(settings().fontSize);
+      root.dataset.defAlign = settings().align;
       root.dataset.cross = settings().crosshair;
       root.dataset.clickEdit = settings().clickEdit ? "1" : "";
       root.dataset.defFull = settings().fullWidth ? "1" : "";
