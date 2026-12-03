@@ -608,7 +608,29 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
       view.dom.win.requestAnimationFrame(() => view.dom.win.requestAnimationFrame(() => scrollRowIntoView(view, tableFrom, r)));
     });
   });
-  return [field, keepCursorOut, blockReformat, revealListener, rowListener];
+  /**
+   * Obsidian 自己的表格格子编辑器（editorComponent.tableCell）有时在后台开着：比如文件被外部改写、
+   * 光标恰好在表格附近。它藏在我们接管的表格后面看不见，却会接走正文里按的回车，
+   * 把整张表按它的格式重排（补空格、插 <br>）还把光标拽进表格。表格都归我们管时，看到它开着就关掉。
+   * 有我们没接管的原生表格还在（.cm-table-widget）就不动，那可能是用户正在编辑的格子
+   */
+  const nativeCellListener = EditorView.updateListener.of((u) => {
+    const deco = u.state.field(field, false);
+    if (!deco || deco.size === 0) return;
+    const native = (u.state.field(editorInfoField, false)?.editor as { editorComponent?: { tableCell?: unknown; destroyTableCell?: () => void } } | undefined)?.editorComponent;
+    if (!native?.tableCell) return;
+    const view = u.view;
+    // 不能在这次更新里改编辑器，等它结束
+    queueMicrotask(() => {
+      if (!native.tableCell || view.dom.querySelector(".cm-table-widget")) return;
+      try {
+        native.destroyTableCell?.();
+      } catch (e) {
+        console.error("gogoga-table: close native table cell failed", e);
+      }
+    });
+  });
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener];
 }
 
 /** 文档里 [from, to] 这几行当成一张表解析，连同每行前面的缩进和 >（解析不了返回 null） */

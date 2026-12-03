@@ -49,6 +49,12 @@ export default class TablePlugin extends Plugin {
     if (this.diag) watchMarkdown(this.app, this, this.diag, () => true);
     const saved = (await this.loadData()) as Partial<TableSettings> | null;
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
+    // 以前「样式」里有斑马纹：换成默认样式 + 斑马纹开关（#28）
+    if ((this.settings.preset as string) === "zebra") {
+      this.settings.preset = "default";
+      this.settings.zebra = true;
+      await this.saveData(this.settings);
+    }
     initWhatsNew(this, {
       name: "gogoga Table",
       icon: "table",
@@ -211,7 +217,13 @@ function settingSpecs(hasKeychain: boolean): SettingSpec[] {
       key: "preset",
       name: zh ? "样式" : "Style",
       type: "dropdown",
-      options: zh ? { default: "默认", zebra: "斑马纹", minimal: "极简线", academic: "三线表" } : { default: "Default", zebra: "Zebra", minimal: "Minimal", academic: "Three-line" },
+      options: zh ? { default: "默认", minimal: "极简线", academic: "三线表" } : { default: "Default", minimal: "Minimal", academic: "Three-line" },
+    },
+    {
+      key: "zebra",
+      name: zh ? "斑马纹" : "Zebra stripes",
+      desc: zh ? "隔行换一种淡底色，哪种样式都能加。单张表可以在表格左上角菜单里另外开关。" : "Shade every other row, on top of any style. Turn it on or off for a single table from its table menu.",
+      type: "toggle",
     },
     {
       key: "cellPadX",

@@ -14,7 +14,9 @@ import type { SecretBox } from "../core/secret-box";
 export interface TableSettings extends SecretSettings {
   /** 接管 Markdown 表格（关掉就完全是 Obsidian 原生表格） */
   enabled: boolean;
-  preset: "default" | "zebra" | "minimal" | "academic";
+  preset: "default" | "minimal" | "academic";
+  /** 斑马纹（隔行换色），哪种样式都能加（#28）；以前是 preset 里的 "zebra" */
+  zebra: boolean;
   density: "comfortable" | "compact";
   /** 十字高亮：选中（或悬停）格子时整行整列铺一层淡色；默认关 */
   crosshair: "off" | "select" | "hover";
@@ -59,6 +61,7 @@ export const FORMAT_HIGHLIGHT_COLORS = ["#ffd43b99", "#69db7c99", "#ff8fab99"];
 export const DEFAULT_SETTINGS: TableSettings = {
   enabled: true,
   preset: "default",
+  zebra: false,
   density: "comfortable",
   crosshair: "off",
   formatBar: false,
@@ -241,7 +244,7 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       persist();
     },
   };
-  return {
+  const factory: TableHostFactory = {
     secrets,
     enabled: () => settings().enabled,
     readingReadonly: () => settings().readingReadonly,
@@ -364,6 +367,12 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
             .sort((a, b) => Number(b.toLowerCase().startsWith(q)) - Number(a.toLowerCase().startsWith(q)) || a.length - b.length)
             .slice(0, 12);
         },
+        docTitle: () => (sourcePath.split("/").pop() ?? "").replace(/\.md$/i, ""),
+        // 全屏层里那一张：样式、快捷键和笔记里的一样
+        fullscreen: (twin) => {
+          factory.style(twin.root);
+          return factory.attach(twin);
+        },
         ...own,
       };
     },
@@ -371,6 +380,7 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
     // 设置里的是默认值：表格自己在注释里定了样式就用表格的（编辑器收到 ggt-restyle 后重新套）
     style: (root) => {
       root.dataset.defPreset = settings().preset;
+      root.dataset.defZebra = settings().zebra ? "1" : "";
       root.dataset.defDensity = settings().density;
       root.dataset.defFs = String(settings().fontSize);
       root.dataset.defAlign = settings().align;
@@ -389,4 +399,5 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       root.dispatchEvent(new Event("ggt-restyle"));
     },
   };
+  return factory;
 }

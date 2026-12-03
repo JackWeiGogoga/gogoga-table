@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.35.0",
+  "date": "2026-12-04",
+  "zh": "### 新增\n- 表格可以全屏查看了（#26）。鼠标移到表格上，右上角出现放大按钮，点开后笔记上面弹出一个几乎和窗口一样大的弹窗（手机上铺满屏幕），这张表在里面铺开，宽表格不用在笔记里横着滚；表格左上角菜单的第一项「全屏查看」也能打开。弹窗里照样能改，改动直接写回笔记；阅读视图里只读的表格也能全屏看，还是只读。按 Esc（正在编辑格子时先退出编辑）、点右上角 × 或点弹窗外面关闭。\n\n### 改进\n- 斑马纹和表格样式分开了，默认、极简线、三线表都能加斑马纹（#28）。以前斑马纹是样式里的一种，选了它就不能再用极简线、三线表。现在设置里「样式」下面多了一个「斑马纹」开关，表格左上角菜单的样式下面也有「斑马纹（隔行换色）」，单张表可以另外开关。以前选了斑马纹样式的表格和设置会自动换成「默认样式 + 斑马纹」，看起来和原来一样。\n\n### 修复\n- 笔记在别处被改过（同步、别的插件写入）之后，在表格下面的正文里按回车，偶尔会把表格改乱：格子里多出空格和 `<br>`，光标跳进表格。这是 Obsidian 自带的表格编辑器在后台开着、接走了回车，现在它一打开就会被关掉。",
+  "en": "### Added\n- Tables can be viewed full screen (#26). Hover a table and click the expand button in its top-right corner to open it in a dialog nearly as large as the window (full screen on phones), so wide tables no longer need sideways scrolling in the note; **View full screen**, the first item in the table menu, does the same. You can still edit the table there and changes go straight back to the note; tables that are read-only in reading view can be viewed full screen too and stay read-only. Press Esc (it first leaves a cell you're editing), click × in the top-right corner or click outside the dialog to close.\n\n### Changed\n- Zebra stripes are no longer a style of their own, so Default, Minimal and Three-line tables can all have them (#28). Before, picking Zebra meant giving up Minimal or Three-line. Settings now have a **Zebra stripes** toggle under **Style**, and the table menu has **Zebra stripes** below the styles to turn them on or off for a single table. Tables and settings that used the Zebra style switch to Default plus zebra stripes automatically and look the same as before.\n\n### Fixed\n- After a note was changed elsewhere (sync or another plugin), pressing Enter in the text below a table could occasionally mangle the table, adding spaces and `<br>` to cells and moving the cursor into it. Obsidian's built-in table cell editor was left open in the background and took the Enter; it is now closed as soon as it opens."
+ },
+ {
   "version": "0.34.2",
   "date": "2026-12-03",
   "zh": "### 改进\n- 诊断记录不再看普通笔记了（用户反馈：测试别的插件时弹出「笔记一次少了三成以上」的提示，不知道怎么回事）。平时只看带 `mindmap: true` 的脑图笔记，带表格的普通笔记和其他笔记都不读也不记，别的插件大改一篇笔记时不会再弹提示。改格子时记下的写回事件不变。打开「详细诊断」时才看所有打开着的笔记，这一项排查问题时按开发者的要求打开，7 天后自动关。\n- 笔记出异常时的提示里多了一句「如果是你自己或别的插件改的，可以忽略」，还有两个按钮：「不再提示」，以后只在本机保存副本、不再弹出，设置的「诊断」里新增的「笔记出异常时弹出提示」可以重新打开；「诊断设置」，直接打开设置里的诊断那几行。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-30",
   "zh": "### 修复\n- 格子开头、末尾的换行会丢（#13）：在末尾按 Shift+回车，退出编辑后换行就没了；文件里原来就有的 `<br>`，改同一张表的其他格子也会被删掉。现在首尾的换行都会存成 `<br>` 并显示出来，没改过的格子里的首尾换行也会保留。日期、数字、选项、加密等格子照旧去掉多余的换行，空格子里只输入换行还是空的。\n- 安卓手机、平板上开着「编辑格子时直接显示格式」时，编辑中点一下别处，光标挪不过去。现在点哪里光标就到哪里。\n- 双击图片看大图时，细长或很宽的图会缩得很小，也不能缩放。现在这类图先按能看清的大小显示，长图从顶部、宽图从左边看起，其他图片照旧完整显示。可以用滚轮或双指缩放、按住拖动，双击在完整显示和原始大小之间切换；点空白处、右上角的 × 或按 Esc 关闭，点图片不再关闭。",
   "en": "### Fixed\n- Line breaks at the start or end of a cell were lost (#13). A line break added at the end with Shift+Enter disappeared once you stopped editing, and an existing leading or trailing `<br>` was removed when you changed any other cell in the same table. These line breaks are now saved as `<br>` and shown, including those in cells you didn't change. Extra line breaks are still removed from date, number, option, encrypted and similar cells, and an empty cell where you only add line breaks stays empty.\n- On Android phones and tablets with \"Show formatting while editing a cell\" on, tapping elsewhere in the text while editing didn't move the cursor. It now goes where you tap.\n- When viewing an image large, long and narrow or very wide images shrank to almost nothing and couldn't be zoomed. They now open at a readable size, long ones from the top and wide ones from the left; other images still show in full. Zoom with the wheel or two fingers, drag to move, and double-click to switch between the whole image and its original size. Click empty space or the × in the top-right corner, or press Esc, to close; clicking the image no longer closes it."
- },
- {
-  "version": "0.31.3",
-  "date": "2026-11-29",
-  "zh": "### 修复\n- 打开 Obsidian 的「严格换行」后，格子里用 Shift+回车分的行，退出编辑后会连成一行，实时预览和阅读视图都会（B 站反馈）。现在不管开没开这个设置都照常分行。只改显示，笔记内容不变。",
-  "en": "### Fixed\n- With Obsidian's \"Strict line breaks\" setting on, lines in a cell (Shift+Enter) ran together into one line once you stopped editing, in both Live Preview and Reading view (reported on Bilibili). They now always show as separate lines. Only the display changes; your notes stay as they are."
  }
 ];

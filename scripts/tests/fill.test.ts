@@ -82,8 +82,8 @@ import { alignAll, autoWidthAll, clearAllBg, setTableLook, setWidth, setBg } fro
 import { parseMetaLine, serializeTable } from "../../src/core/table";
 
 test("整张表：样式、行距写进注释，null 去掉；整表对齐、清底色、列宽全自动", () => {
-  let t = setTableLook(T(), { style: "zebra", density: "compact" });
-  assert.match(serializeTable(t).at(-1)!, /"style":"zebra","density":"compact"/);
+  let t = setTableLook(T(), { style: "minimal", density: "compact" });
+  assert.match(serializeTable(t).at(-1)!, /"style":"minimal","density":"compact"/);
   t = setTableLook(t, { style: null });
   assert.equal(t.meta.style, undefined);
   assert.equal(t.meta.density, "compact");
@@ -92,6 +92,19 @@ test("整张表：样式、行距写进注释，null 去掉；整表对齐、清
   assert.equal(clearAllBg(t).meta.bg, undefined);
   assert.equal(autoWidthAll(t).meta.w, undefined);
   assert.deepEqual(parseMetaLine('<!-- gogoga-table: {"style":"fancy","density":"compact"} -->'), { density: "compact" });
+});
+
+test("斑马纹和样式分开（#28）：能和任意样式叠加，null 跟着设置；旧的 \"style\":\"zebra\" 读成默认样式 + 斑马纹", () => {
+  let t = setTableLook(T(), { style: "academic", zebra: true });
+  assert.match(serializeTable(t).at(-1)!, /"style":"academic","zebra":1/);
+  t = setTableLook(t, { zebra: false });
+  assert.equal(t.meta.zebra, 0);
+  t = setTableLook(t, { zebra: null });
+  assert.equal(t.meta.zebra, undefined);
+  assert.equal(t.meta.style, "academic");
+  assert.deepEqual(parseMetaLine('<!-- gogoga-table: {"style":"zebra","density":"compact"} -->'), { density: "compact", zebra: 1 });
+  assert.deepEqual(parseMetaLine('<!-- gogoga-table: {"style":"zebra","zebra":0} -->'), { zebra: 0 });
+  assert.deepEqual(parseMetaLine('<!-- gogoga-table: {"style":"minimal","zebra":2} -->'), { style: "minimal" });
 });
 
 test("按住 ⌥：一律照抄", () => {

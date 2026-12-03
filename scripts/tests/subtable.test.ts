@@ -12,7 +12,7 @@ const SRC = [
   "| 交通 | 200 | 已付 | c |",
   "| 合计 | 4700 |  |  |",
 ];
-const META = '<!-- gogoga-table: {"w":[120,80,null,200],"bg":{"A1":"blue","B3":"yellow","D5":"red"},"fg":{"C4":"red"},"merge":["C3:D4","A2:A3"],"opts":[null,null,{"已付":"blue","待付":"green"}],"calc":[null,"sum"],"headerCol":true,"freeze":1,"style":"zebra","x":1} -->';
+const META = '<!-- gogoga-table: {"w":[120,80,null,200],"bg":{"A1":"blue","B3":"yellow","D5":"red"},"fg":{"C4":"red"},"merge":["C3:D4","A2:A3"],"opts":[null,null,{"已付":"blue","待付":"green"}],"calc":[null,"sum"],"headerCol":true,"freeze":1,"style":"minimal","zebra":1,"x":1} -->';
 const T = (): Table => parseTable(SRC, parseMetaLine(META))!;
 
 test("整张表：原样（包括不认识的键）", () => {
@@ -29,7 +29,8 @@ test("中间一片（不含表头、不含第一列）：第一行当表头，�
   assert.deepEqual(s.meta.opts, [null, { 已付: "blue", 待付: "green" }]);
   assert.equal(s.meta.headerCol, undefined, "不含第一列：不要标题列");
   assert.equal(s.meta.freeze, undefined);
-  assert.equal(s.meta.style, "zebra");
+  assert.equal(s.meta.style, "minimal");
+  assert.equal(s.meta.zebra, 1, "斑马纹跟着带过去");
   assert.equal(s.meta.x, 1, "不认识的键照抄");
 });
 
