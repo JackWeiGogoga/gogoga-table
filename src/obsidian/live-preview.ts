@@ -26,6 +26,8 @@ function docLines(doc: Text): string[] {
 
 class TableWidget extends WidgetType {
   editor: TableEditor | null = null;
+  /** 画出来的元素（toDOM 新建或 updateDOM 沿用的那个） */
+  private dom: HTMLElement | null = null;
 
   constructor(
     readonly table: Table,
@@ -35,6 +37,8 @@ class TableWidget extends WidgetType {
     readonly depth = 0,
     /** 在几层引用里（不在是 0）：左边画上引用的竖线 */
     readonly quote = 0,
+    /** 改动前这张表实际画出来多高（没量过是 -1）：当新表格的估计高度 */
+    private readonly lastHeight = -1,
   ) {
     super();
   }
@@ -46,6 +50,7 @@ class TableWidget extends WidgetType {
   toDOM(view: EditorView): HTMLElement {
     const wrap = document.createElement("div");
     wrap.className = "ggt-lp";
+    this.dom = wrap;
     this.place(wrap);
     // 表格里的事件不往编辑器上冒：我们的格子也是 <td>/<th>，Obsidian 自己的表格逻辑看到会把整张表重新排版
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
@@ -81,6 +86,7 @@ class TableWidget extends WidgetType {
     this.place(dom);
     editor.update(this.table);
     this.editor = editor;
+    this.dom = dom;
     return true;
   }
 
@@ -110,8 +116,19 @@ class TableWidget extends WidgetType {
     return true;
   }
 
+  /** 现在画出来多高；还没画、已经拿下来的话用改动前量到的 */
+  measuredHeight(): number {
+    const h = this.dom?.isConnected ? this.dom.offsetHeight : 0;
+    return h > 0 ? h : this.lastHeight;
+  }
+
+  /**
+   * 编辑器按这个高度先排版，量到真实高度前都用它。改格子、勾选时表格会换成新的部件：只按行数估，多行格子的大表格会估得矮很多，
+   * 这时再来一次更新，编辑器按估矮的高度找滚动锚点，就锚到了表格下面的行，量完把那一行挪回原处，画面一下跳到笔记底部
+   * （群友反馈：表格在笔记最后、底下有反向链接时，改字、点勾选后跳到底部）。所以沿用改动前量到的高度
+   */
   get estimatedHeight(): number {
-    return 38 * this.table.cells.length + 40;
+    return this.lastHeight > 0 ? this.lastHeight : 38 * this.table.cells.length + 40;
   }
 }
 
@@ -356,7 +373,8 @@ function depthOf(indent: string): number {
   return Math.round(w / 4);
 }
 
-function build(state: EditorState, factory: TableHostFactory): DecorationSet {
+/** prev：改动前的表格（已按这次改动映射过），新表格从重叠的旧表格拿实际高度 */
+function build(state: EditorState, factory: TableHostFactory, prev?: DecorationSet): DecorationSet {
   if (!factory.enabled() || !state.field(editorLivePreviewField, false)) return Decoration.none;
   const doc = state.doc;
   const lines = docLines(doc);
@@ -367,7 +385,16 @@ function build(state: EditorState, factory: TableHostFactory): DecorationSet {
     const from = doc.line(b.start + 1).from;
     const to = doc.line(b.end).to;
     const source = lines.slice(b.start, b.stop).join("\n");
-    builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)![0]), b.quote) }));
+    let lastHeight = -1;
+    prev?.between(from, to, (_f, _t, value) => {
+      const w = (value.spec as { widget?: unknown }).widget;
+      if (w instanceof TableWidget) {
+        lastHeight = w.measuredHeight();
+        return false;
+      }
+      return undefined;
+    });
+    builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)![0]), b.quote, lastHeight) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, Decoration.replace({ block: true }));
@@ -381,7 +408,7 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
     create: (state) => build(state, factory),
     update(deco, tr) {
       const lpChanged = tr.startState.field(editorLivePreviewField, false) !== tr.state.field(editorLivePreviewField, false);
-      if (tr.docChanged || lpChanged) return build(tr.state, factory);
+      if (tr.docChanged || lpChanged) return build(tr.state, factory, lpChanged ? undefined : deco.map(tr.changes));
       return deco;
     },
     provide: (f) => Prec.highest(EditorView.decorations.from(f)),
