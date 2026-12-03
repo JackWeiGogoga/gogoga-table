@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.34.1",
+  "date": "2026-12-03",
+  "zh": "### 修复\n- 有多行格子、比窗口还高的表格，点勾选或改完格子后，画面会一下跳到笔记底部（群友反馈）。格子里换行多的时候容易遇到，表格在笔记最后、下面显示反向链接时最明显。现在画面停在原处。",
+  "en": "### Fixed\n- In a table taller than the window with multi-line cells, ticking a checkbox or finishing a cell edit could make the view jump to the bottom of the note (user feedback). It showed most when the table sits at the end of the note with backlinks shown below it. The view now stays where it is."
+ },
+ {
   "version": "0.34.0",
   "date": "2026-12-03",
   "zh": "### 新增\n- 设置里可以给所有表格定默认的文字大小和对齐方式了（#27），在「行距」下面：「文字大小」有很小、小、正常、大、很大五档，「对齐方式」有左对齐、居中、右对齐。没单独设过整表文字大小的表格、没设过对齐的列，都按这里显示；单独设过的不受影响。这两项只改显示，不往笔记里写，所以没装插件时这些列还是左对齐。默认文字大小不是「正常」时，可以在表格左上角菜单里把单张表设回「正常」；选和默认一样的那档，这张表就重新跟着设置走。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-29",
   "zh": "### 修复\n- 编辑格子时（开着「编辑格子时直接显示格式」），在 `[[` 后面用输入法打字，上屏的字可能还是灰的，没变成链接色（B 站反馈）。现在输入法一上屏就刷新颜色。",
   "en": "### Fixed\n- While editing a cell (with \"Show formatting while editing a cell\" on), text typed with an input method (such as Chinese pinyin) right after `[[` could stay gray instead of turning the link color (reported on Bilibili). Its color is now refreshed as soon as the input method commits the text."
- },
- {
-  "version": "0.31.1",
-  "date": "2026-11-28",
-  "zh": "### 改进\n- 开着「单击格子直接编辑」时，点一下格子，光标落在点的那个字旁边，不再总是跑到最后；想改中间的字点一下就行（B 站反馈）。双击进编辑还是放在最后。",
-  "en": "### Changed\n- With \"Edit a cell with a single click\" on, the cursor now lands where you click instead of always at the end, so you can change text in the middle with one click (reported on Bilibili). Double-clicking still puts the cursor at the end."
  }
 ];
