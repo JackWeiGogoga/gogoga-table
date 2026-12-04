@@ -10,6 +10,7 @@ import { guardEditorHotkeys } from "./keys";
 import { dailyNote } from "./daily";
 import { confirmBox, makeSecretBox, type SecretSettings } from "./secret";
 import type { SecretBox } from "../core/secret-box";
+import { cleanPresets, type OptionPreset } from "../core/options";
 
 export interface TableSettings extends SecretSettings {
   /** 接管 Markdown 表格（关掉就完全是 Obsidian 原生表格） */
@@ -50,6 +51,8 @@ export interface TableSettings extends SecretSettings {
   whatsNew: boolean;
   /** 上次提示过 / 看过的版本 */
   lastSeenVersion?: string;
+  /** 状态列、多选列的选项预设（#31）：把一列设成状态列、多选列时按列标题套用 */
+  optionPresets: OptionPreset[];
   /** 格式栏颜色下拉记住的颜色：上次用的、最近使用（按文字颜色 text / 荧光笔 bg 分开） */
   colorMemory?: { last?: Record<string, string>; recent?: Record<string, string[]> };
 }
@@ -78,6 +81,7 @@ export const DEFAULT_SETTINGS: TableSettings = {
   fontSize: 1,
   align: "left",
   whatsNew: true,
+  optionPresets: [],
   secretLock: 15,
   secretKeychain: "",
 };
@@ -434,6 +438,11 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
         formatColors: (root) =>
           settings().formatBar || root?.closest(".mm-note-live") ? { text: FORMAT_TEXT_COLORS, highlight: FORMAT_HIGHLIGHT_COLORS } : null,
         colorMemory: () => colorMemory,
+        optionPresets: () => cleanPresets(settings().optionPresets),
+        saveOptionPreset: (pr) => {
+          settings().optionPresets = [...cleanPresets(settings().optionPresets), pr];
+          persist();
+        },
         dailyNote: () => dailyNote(app),
         // [[ 补全：排序和脑图一样（core/link-rank.ts），笔记排在图片等附件前面；插的是 Obsidian 生成的最短链接
         suggestLinks: (query) => {

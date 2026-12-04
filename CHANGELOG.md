@@ -4,6 +4,11 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- Insert a link from the right-click menu (user feedback: ⌘K / Ctrl+K is awkward). Right-click a cell and choose **Insert link**: the cell's text becomes the link text and the cursor waits where the URL goes, so you can paste or type it. If the cell is already a single link, its URL is selected so pasting replaces it. While editing a cell, select some text and right-click to get **Insert link** for just that text; this menu also has cut, copy, paste and select all. On phones and tablets the long-press cell menu has it too.
+- Options of status and multi-select columns can be edited (#31). Choose **Edit options…** in the column menu: type a new option at the bottom and press Enter to add it; rename an option and every cell in the column that uses it changes too (in multi-select cells only that tag), and renaming it to an existing option merges the two; click the color square to change its color; drag the handle on the left to reorder, which is the order the dropdown uses. Deleting only removes the option and never changes the text in cells, so an option still used by some cells can't be deleted — each option shows how many cells use it. Change those cells first, or rename the option to merge it into another.
+- Status column presets (#31). Under **Status column presets** in settings you can set up options and colors you use often, each with a header rule (is or contains; separate several headers with commas). When you turn a column into a status or multi-select column and its header matches, the preset is applied: its options come first in its order and colors, followed by values already in the cells. You can also choose **Apply preset…** in the column menu, or **Save as preset** in Edit options to keep an existing column's options. A matching header never turns a plain column into a status column by itself, so opening old notes doesn't change their tables.
+
 ## [0.37.0] - 2026-12-04
 
 ### Added

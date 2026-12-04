@@ -15,6 +15,8 @@ import { createDiag, diagSettingDefinitions, renderDiagSettings, watchMarkdown }
 import { diagRef } from "./obsidian/diag-ref";
 import { initWhatsNew } from "./core/whatsnew";
 import { WHATS_NEW } from "./whatsnew-data";
+import { cleanPresets, type OptionPreset } from "./core/options";
+import { PresetModal } from "./obsidian/presets";
 
 export default class TablePlugin extends Plugin {
   settings: TableSettings = { ...DEFAULT_SETTINGS };
@@ -28,6 +30,25 @@ export default class TablePlugin extends Plugin {
   /** 加密列的主密码会话：gogoga Mind Map 的节点表格也用这一个（两边共用主密码、一起锁定） */
   get secrets(): SecretBox | null {
     return this.factory?.secrets ?? null;
+  }
+
+  /** 状态列、多选列的选项预设（#31）：gogoga Mind Map 的节点表格也读这里 */
+  get optionPresets(): OptionPreset[] {
+    return cleanPresets(this.settings.optionPresets);
+  }
+
+  /** 把一组选项存成预设（「编辑选项」面板里的「存为预设」；脑图的节点表格也用） */
+  saveOptionPreset(preset: OptionPreset): void {
+    this.settings.optionPresets = [...this.optionPresets, preset];
+    void this.saveData(this.settings);
+  }
+
+  /** 设置页「状态列预设」的编辑窗口 */
+  openPresets(): void {
+    new PresetModal(this.app, this.optionPresets, (presets) => {
+      this.settings.optionPresets = presets;
+      void this.saveData(this.settings);
+    }).open();
   }
 
   /** 更改主密码（命令和设置页共用） */
@@ -395,6 +416,9 @@ class TableSettingTab extends PluginSettingTab {
       desc: x.desc,
       control: x.type === "toggle" ? { type: "toggle", key: x.key } : x.type === "secret" ? { type: "secret", key: x.key } : { type: "dropdown", key: x.key, options: x.options ?? {} },
     }));
+    // 状态列预设放在加密那几项前面
+    const at = items.findIndex((x) => "control" in x && x.control?.key === "secretLock");
+    items.splice(at < 0 ? items.length : at, 0, { name: t("presetSetting"), desc: t("presetSettingDesc"), action: () => this.plugin.openPresets() });
     const r = this.rekeyRow();
     items.push({ name: r.name, desc: r.desc, action: () => r.run(), disabled: () => !r.ready() });
     const f = this.forgetRow();
@@ -448,6 +472,11 @@ class TableSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     for (const x of settingSpecs(!!keychain(this.app))) {
+      if (x.key === "secretLock")
+        new Setting(containerEl)
+          .setName(t("presetSetting"))
+          .setDesc(t("presetSettingDesc"))
+          .addButton((b) => b.setButtonText(t("presetManage")).onClick(() => this.plugin.openPresets()));
       const row = new Setting(containerEl).setName(x.name);
       if (x.desc) row.setDesc(x.desc);
       if (x.type === "secret") row.addText((tx) => tx.setValue(this.getControlValue(x.key) as string).onChange((v) => this.setControlValue(x.key, v.trim())));
