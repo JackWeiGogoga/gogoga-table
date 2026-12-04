@@ -4,6 +4,15 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-04
+
+### 新增
+- 列宽可以设成具体的数值了（群友反馈：想按电脑和手机的屏幕定一个合适的宽度）。列菜单里的「设置列宽…」弹出输入框，填像素数（40～2000），回车或点确定；选中一片跨几列时，右键菜单里的「设置列宽…」把这几列设成一样宽。
+
+### 修复
+- Minimal、Border 等主题下，表格宽度被限制在正文宽度里，拖宽的列被挤窄（群友反馈）。这些主题给笔记里所有表格都设了最大宽度，现在插件的表格不受它影响，和默认主题一样能比正文宽、左右滑动看。
+- 格子里列表后面空一行再写顶格的文字，显示时这段文字会缩进到列表最后一项里（群友反馈）。现在和编辑时一样顶格显示，中间的空行照样保留。
+
 ## [0.35.0] - 2026-12-04
 
 ### 新增
@@ -572,7 +581,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.35.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.36.0...HEAD
+[0.36.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.35.0...0.36.0
 [0.35.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.2...0.35.0
 [0.34.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.1...0.34.2
 [0.34.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.0...0.34.1

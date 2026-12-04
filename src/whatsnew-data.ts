@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.36.0",
+  "date": "2026-12-04",
+  "zh": "### 新增\n- 列宽可以设成具体的数值了（群友反馈：想按电脑和手机的屏幕定一个合适的宽度）。列菜单里的「设置列宽…」弹出输入框，填像素数（40～2000），回车或点确定；选中一片跨几列时，右键菜单里的「设置列宽…」把这几列设成一样宽。\n\n### 修复\n- Minimal、Border 等主题下，表格宽度被限制在正文宽度里，拖宽的列被挤窄（群友反馈）。这些主题给笔记里所有表格都设了最大宽度，现在插件的表格不受它影响，和默认主题一样能比正文宽、左右滑动看。\n- 格子里列表后面空一行再写顶格的文字，显示时这段文字会缩进到列表最后一项里（群友反馈）。现在和编辑时一样顶格显示，中间的空行照样保留。",
+  "en": "### Added\n- Column widths can be set to an exact number (user feedback: to pick a width that suits both desktop and phone screens). **Set column width…** in the column menu opens a box where you enter pixels (40–2000) and press Enter or click OK; with a selection spanning several columns, **Set column width…** in the right-click menu gives them all the same width.\n\n### Fixed\n- With themes such as Minimal and Border, tables were held to the width of the text and widened columns got squeezed (user feedback). These themes cap the width of every table in a note; the plugin's tables are no longer affected and can be wider than the text with sideways scrolling, as with the default theme.\n- In a cell, text written flush left after a list and a blank line was shown indented into the last list item (user feedback). It now shows flush left as it does while editing, and the blank line is kept."
+ },
+ {
   "version": "0.35.0",
   "date": "2026-12-04",
   "zh": "### 新增\n- 表格可以全屏查看了（#26）。鼠标移到表格上，右上角出现放大按钮，点开后笔记上面弹出一个几乎和窗口一样大的弹窗（手机上铺满屏幕），这张表在里面铺开，宽表格不用在笔记里横着滚；表格左上角菜单的第一项「全屏查看」也能打开。弹窗里照样能改，改动直接写回笔记；阅读视图里只读的表格也能全屏看，还是只读。按 Esc（正在编辑格子时先退出编辑）、点右上角 × 或点弹窗外面关闭。\n\n### 改进\n- 斑马纹和表格样式分开了，默认、极简线、三线表都能加斑马纹（#28）。以前斑马纹是样式里的一种，选了它就不能再用极简线、三线表。现在设置里「样式」下面多了一个「斑马纹」开关，表格左上角菜单的样式下面也有「斑马纹（隔行换色）」，单张表可以另外开关。以前选了斑马纹样式的表格和设置会自动换成「默认样式 + 斑马纹」，看起来和原来一样。\n\n### 修复\n- 笔记在别处被改过（同步、别的插件写入）之后，在表格下面的正文里按回车，偶尔会把表格改乱：格子里多出空格和 `<br>`，光标跳进表格。这是 Obsidian 自带的表格编辑器在后台开着、接走了回车，现在它一打开就会被关掉。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-30",
   "zh": "### 修复\n- 编辑格子时输入 `[[#`，现在会列出当前笔记的标题；输入 `[[笔记#`，会列出那篇笔记的标题（#25）。继续打字可以筛选，↑↓ 选、回车插入。插入的链接和 Obsidian 在正文里补全的一样，标题里有看不见的字符时也能正常跳转。以前一打 `#`，补全列表就没了。\n- 链接还没写完时，输入空格和 `#`（比如 `[[笔记 #`），不再弹出标签列表。\n- 补全列表比较长时，用 ↑↓ 选，列表会跟着滚动。",
   "en": "### Fixed\n- Typing `[[#` while editing a cell now lists the current note's headings, and `[[note#` lists that note's headings (#25). Keep typing to filter, use ↑↓ to choose, and press Enter to insert. The links match the ones Obsidian inserts in the note text, so headings with invisible characters work too. Before, the list closed as soon as you typed `#`.\n- Typing a space and `#` in an unfinished link (such as `[[note #`) no longer opens the tag list.\n- When a suggestion list is long, it now scrolls as you move with ↑↓."
- },
- {
-  "version": "0.32.0",
-  "date": "2026-11-30",
-  "zh": "### 修复\n- 格子开头、末尾的换行会丢（#13）：在末尾按 Shift+回车，退出编辑后换行就没了；文件里原来就有的 `<br>`，改同一张表的其他格子也会被删掉。现在首尾的换行都会存成 `<br>` 并显示出来，没改过的格子里的首尾换行也会保留。日期、数字、选项、加密等格子照旧去掉多余的换行，空格子里只输入换行还是空的。\n- 安卓手机、平板上开着「编辑格子时直接显示格式」时，编辑中点一下别处，光标挪不过去。现在点哪里光标就到哪里。\n- 双击图片看大图时，细长或很宽的图会缩得很小，也不能缩放。现在这类图先按能看清的大小显示，长图从顶部、宽图从左边看起，其他图片照旧完整显示。可以用滚轮或双指缩放、按住拖动，双击在完整显示和原始大小之间切换；点空白处、右上角的 × 或按 Esc 关闭，点图片不再关闭。",
-  "en": "### Fixed\n- Line breaks at the start or end of a cell were lost (#13). A line break added at the end with Shift+Enter disappeared once you stopped editing, and an existing leading or trailing `<br>` was removed when you changed any other cell in the same table. These line breaks are now saved as `<br>` and shown, including those in cells you didn't change. Extra line breaks are still removed from date, number, option, encrypted and similar cells, and an empty cell where you only add line breaks stays empty.\n- On Android phones and tablets with \"Show formatting while editing a cell\" on, tapping elsewhere in the text while editing didn't move the cursor. It now goes where you tap.\n- When viewing an image large, long and narrow or very wide images shrank to almost nothing and couldn't be zoomed. They now open at a readable size, long ones from the top and wide ones from the left; other images still show in full. Zoom with the wheel or two fingers, drag to move, and double-click to switch between the whole image and its original size. Click empty space or the × in the top-right corner, or press Esc, to close; clicking the image no longer closes it."
  }
 ];

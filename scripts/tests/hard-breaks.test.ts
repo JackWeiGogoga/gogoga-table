@@ -37,3 +37,18 @@ test("空行的处理：开头、末尾的换行也各占一行；没换行的�
   assert.equal(keepBlankLines("```\na\n\nb\n```\n"), "```\na\n\nb\n```\n&#8203;");
   assert.equal(hardBreaks(keepBlankLines("一\n")), "一  \n&#8203;");
 });
+
+test("列表、引用后面空一行再写顶格的段落：先断开列表再占位，段落不缩进进上一项", () => {
+  assert.equal(keepBlankLines("1. 甲\n2. 乙\n\n计划：\n1h"), "1. 甲\n2. 乙\n\n&nbsp;\n计划：\n1h");
+  assert.equal(keepBlankLines("- 知\n  - 1.\n\n计划："), "- 知\n  - 1.\n\n&nbsp;\n计划：");
+  assert.equal(keepBlankLines("> 引\n\n正文"), "> 引\n\n&nbsp;\n正文");
+  assert.equal(keepBlankLines("- 甲\n\n\n正文"), "- 甲\n\n&nbsp;\n&nbsp;\n正文");
+  assert.equal(keepBlankLines("- 甲\n"), "- 甲\n\n&#8203;");
+});
+
+test("列表里空一行接着写下一项或缩进的续行：还在列表里，照旧占位", () => {
+  assert.equal(keepBlankLines("- 甲\n\n- 乙"), "- 甲\n&nbsp;\n- 乙");
+  assert.equal(keepBlankLines("- 甲\n\n  续"), "- 甲\n&nbsp;\n  续");
+  // 列表断开以后的普通段落再空行：不再加
+  assert.equal(keepBlankLines("- 甲\n\n正文\n\n后文"), "- 甲\n\n&nbsp;\n正文\n&nbsp;\n后文");
+});

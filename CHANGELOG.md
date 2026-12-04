@@ -4,6 +4,15 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-04
+
+### Added
+- Column widths can be set to an exact number (user feedback: to pick a width that suits both desktop and phone screens). **Set column width…** in the column menu opens a box where you enter pixels (40–2000) and press Enter or click OK; with a selection spanning several columns, **Set column width…** in the right-click menu gives them all the same width.
+
+### Fixed
+- With themes such as Minimal and Border, tables were held to the width of the text and widened columns got squeezed (user feedback). These themes cap the width of every table in a note; the plugin's tables are no longer affected and can be wider than the text with sideways scrolling, as with the default theme.
+- In a cell, text written flush left after a list and a blank line was shown indented into the last list item (user feedback). It now shows flush left as it does while editing, and the blank line is kept.
+
 ## [0.35.0] - 2026-12-04
 
 ### Added
@@ -572,7 +581,8 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 ### Added
 - First version: Markdown tables in Live Preview and Reading view become Notion-style tables. Click a cell to edit, Enter / Tab to move, add rows and columns, row and column handles plus a right-click menu, drag to resize columns, seven cell backgrounds, three styles and two row spacings; on mobile, tap to edit and long-press for the menu. Select a range to color, align or clear it at once; copy and paste with Excel, Feishu and the web; merge cells; drag row and column handles to reorder; sticky headers on long tables and scroll hints on wide ones. Fill handle; a per-table corner menu (style, three-line style, header column, align all, distribute or fit widths); sort by column; duplicate rows and columns and insert many at once; checkboxes; text colors; total rows; status columns; formatting keys plus [[ link and # tag completion while editing; Insert table and Convert text to table commands. Styled HTML copy. Coexists with Advanced Tables formulas and block ids. Files stay plain Markdown tables, with widths, colors, merges and more in one comment below the table.
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.35.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.36.0...HEAD
+[0.36.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.35.0...0.36.0
 [0.35.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.2...0.35.0
 [0.34.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.1...0.34.2
 [0.34.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.0...0.34.1
