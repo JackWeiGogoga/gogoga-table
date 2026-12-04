@@ -412,6 +412,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-range-box.is-shown { display: block; }
 /* 选区不含冻结列时，选框放到冻结列下面：滚到冻结列底下的那部分被挡住，不再半透明地盖在冻结列上 */
 .ggt-range-box.is-under-frozen { z-index: 1; }
+/* 选区含表头：提到表头格子（3）上面；吸顶时表头挪下来了，框还在原位，不提 */
+.ggt:not(.is-stuck) .ggt-range-box.is-over-head { z-index: 4; }
 .ggt.has-range .ggt-cell.is-selected { box-shadow: none !important; }
 .ggt .ggt-cell.is-merged { vertical-align: middle; }
 
@@ -506,8 +508,11 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-fs-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 20px 28px 28px; }
 .is-mobile .ggt-fs-layer { padding: 0; }
 .is-mobile .ggt-fs-card { height: 100%; border: none; border-radius: 0; box-shadow: none; }
-.is-mobile .ggt-fs-bar { padding-top: calc(8px + env(safe-area-inset-top)); padding-right: calc(10px + env(safe-area-inset-right)); }
-.is-mobile .ggt-fs-body { padding: 12px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+/* 手机：安卓上 env() 常是 0，Obsidian 把状态栏高度放在 --safe-area-inset-*，两个取大的；关闭按钮放大到手指好点的 44px */
+.is-mobile .ggt-fs-bar { padding-top: calc(6px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); padding-right: calc(6px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); padding-bottom: 6px; }
+.is-mobile .ggt-fs-bar button.ggt-fs-close { width: 44px; height: 44px; }
+.is-mobile .ggt-fs-bar button.ggt-fs-close svg { width: 22px; height: 22px; }
+.is-mobile .ggt-fs-body { padding: 12px calc(16px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))) calc(16px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) calc(16px + max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px))); }
 
 /* 导出 PDF、打印：只留表格本身，手柄、加号、按钮、选区都不要 */
 @media print {
