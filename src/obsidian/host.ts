@@ -2,8 +2,8 @@
 
 import { headingCandidates, rankLinkTargets } from "../core/link-rank";
 import { type ColorMemory, pushRecent } from "../core/color-palette";
-import { type App, type Component, type HoverParent, Keymap, MarkdownRenderer, MarkdownView, Menu, Notice, requestUrl, setIcon, stripHeadingForLink, type TFile } from "obsidian";
-import { footnoteIndex, type FootnoteIndex, hasFootnote, markFootnotes } from "./footnote";
+import { type App, Component, type HoverParent, Keymap, MarkdownRenderer, MarkdownView, Menu, Notice, requestUrl, setIcon, stripHeadingForLink, type TFile } from "obsidian";
+import { footnoteDef, footnoteIndex, type FootnoteIndex, hasFootnote, markFootnotes } from "./footnote";
 import type { EditorHost, MenuItem, TableEditor } from "../editor/editor";
 import { t } from "../editor/i18n";
 import { guardEditorHotkeys } from "./keys";
@@ -225,6 +225,98 @@ export function openFootnote(app: App, sourcePath: string, n: number, id: string
   v.editor.focus();
 }
 
+/**
+ * 格子里脚注的悬停浮窗（#27 Bin-T）：以前把定义的第一行放进 aria-label，显示成原文的提示条，加粗、HTML 都不渲染；
+ * 阅读视图只重画 HTML 变了的段，改了脚注内容、表格那段的 HTML 不变（还是「[1]」），提示里一直是旧的。
+ * 现在悬停那一刻取最新的内容：阅读视图里直接拿底下脚注列表里渲染好的那一条；拿不到（实时预览、列表还没画出来）
+ * 就从笔记现在的原文里取定义（连同缩进的续行）、行内脚注取格子里的文字，渲染后放进浮窗。
+ * 鼠标移进浮窗不收，离开上标和浮窗 300ms 后收
+ */
+let fnPop: { el: HTMLElement; anchor: HTMLElement; comp: Component; timer: number } | null = null;
+function hideFootnote(): void {
+  if (!fnPop) return;
+  window.clearTimeout(fnPop.timer);
+  fnPop.comp.unload();
+  fnPop.el.remove();
+  fnPop = null;
+}
+function footnotePopover(app: App, sourcePath: string, sup: HTMLElement | null): void {
+  if (!sup) {
+    if (fnPop) {
+      const p = fnPop;
+      window.clearTimeout(p.timer);
+      p.timer = window.setTimeout(() => fnPop === p && hideFootnote(), 300);
+    }
+    return;
+  }
+  if (fnPop?.anchor === sup) {
+    window.clearTimeout(fnPop.timer);
+    return;
+  }
+  hideFootnote();
+  const n = Number(sup.dataset.fn);
+  const id = sup.dataset.fnId ?? null;
+  const v = viewOf(app, sourcePath);
+  const doc = sup.ownerDocument;
+  const el = doc.body.createDiv({ cls: "popover hover-popover ggt-fn-pop" });
+  const body = el.createDiv({ cls: "markdown-preview-view markdown-rendered ggt-fn-pop-body" });
+  const comp = new Component();
+  comp.load();
+  const li = v && v.getMode() === "preview" && Number.isFinite(n) ? v.containerEl.querySelectorAll<HTMLElement>(".markdown-reading-view .footnotes li")[n - 1] : undefined;
+  if (li) {
+    const copy = li.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll(".footnote-backref").forEach((b) => b.remove());
+    body.append(...Array.from(copy.childNodes));
+  } else {
+    const text = v ? (v.getMode() === "source" ? v.editor.getValue() : v.data) : "";
+    const md = id ? footnoteDef(text, id) : (sup.dataset.fnText ?? null);
+    if (!md) {
+      comp.unload();
+      el.remove();
+      return;
+    }
+    void MarkdownRenderer.render(app, md, body, sourcePath, comp);
+  }
+  const p = { el, anchor: sup, comp, timer: 0 };
+  fnPop = p;
+  el.addEventListener("mouseenter", () => window.clearTimeout(p.timer));
+  el.addEventListener("mouseleave", () => footnotePopover(app, sourcePath, null));
+  const place = () => {
+    const r = sup.getBoundingClientRect();
+    const vw = doc.documentElement.clientWidth;
+    const vh = doc.documentElement.clientHeight;
+    const pr = el.getBoundingClientRect();
+    el.style.left = `${Math.max(8, Math.min(r.left, vw - pr.width - 8))}px`;
+    el.style.top = `${r.bottom + 6 + pr.height > vh - 8 ? Math.max(8, r.top - 6 - pr.height) : r.bottom + 6}px`;
+  };
+  place();
+  // 渲染是异步的，画完高度会变
+  window.setTimeout(() => fnPop === p && place(), 60);
+}
+
+/**
+ * 阅读视图底下脚注列表的 ↩（#27 Bin-T）：它链到 Obsidian 给正文里脚注标记起的 id（#fnref-2-…），
+ * 格子里的上标是插件画的，没有这个 id，点了不动。目标不在时改成滚到表格里同号的上标，闪一下
+ */
+export function footnoteBackref(ev: MouseEvent): void {
+  const a = (ev.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>("a.footnote-backref");
+  const href = a?.getAttribute("href") ?? "";
+  const m = /^#fnref-(\d+)[-:]/.exec(href);
+  if (!a || !m) return;
+  // 只在这个阅读视图里找：同一个标签页里还藏着实时预览那份，找到它会滚到看不见的地方
+  const scope = a.closest<HTMLElement>(".markdown-reading-view, .markdown-preview-view") ?? a.ownerDocument.body;
+  if (scope.querySelector(`[id="${CSS.escape(href.slice(1))}"]`)) return;
+  const sup = Array.from(scope.querySelectorAll<HTMLElement>(`.ggt .ggt-fn[data-fn="${m[1]}"]`)).find((e) => e.offsetParent !== null);
+  if (!sup) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  sup.scrollIntoView({ block: "center" });
+  sup.classList.remove("is-flash");
+  void sup.offsetWidth;
+  sup.classList.add("is-flash");
+  window.setTimeout(() => sup.classList.remove("is-flash"), 1600);
+}
+
 /** 本地时间的 YYYYMMDDHHmmss（和 Obsidian 粘贴图片的文件名一样） */
 function stamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -253,7 +345,11 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       const hoverParent: HoverParent = { hoverPopover: null };
       return {
         renderMarkdown: (el, md) => MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
-        openFootnote: (n, id) => openFootnote(app, sourcePath, n, id),
+        openFootnote: (n, id) => {
+          hideFootnote();
+          openFootnote(app, sourcePath, n, id);
+        },
+        hoverFootnote: (el) => footnotePopover(app, sourcePath, el),
         setIcon: (el, name) => setIcon(el, name),
         notice: (message) => new Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏

@@ -1016,6 +1016,14 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-fx button.ggt-fx-place.is-checked { border-color: var(--interactive-accent); color: var(--text-accent); }
 .ggt-fx-hint { color: var(--text-faint); font-size: 12px; }
 .ggt-menu.ggt-width-box { width: 260px; }
+/* 格子里脚注的悬停浮窗（#27）：和 Obsidian 的悬停预览一个样子，内容渲染好 */
+.popover.hover-popover.ggt-fn-pop { position: fixed; width: max-content; min-width: 0; z-index: var(--layer-popover, 30); max-width: min(440px, calc(100vw - 16px)); max-height: 320px; overflow: auto; }
+.ggt-fn-pop .ggt-fn-pop-body { padding: 8px 14px; font-size: var(--font-text-size, 16px); }
+.ggt-fn-pop .ggt-fn-pop-body > :first-child, .ggt-fn-pop .ggt-fn-pop-body > li > :first-child { margin-top: 0; }
+.ggt-fn-pop .ggt-fn-pop-body > :last-child, .ggt-fn-pop .ggt-fn-pop-body > li > :last-child { margin-bottom: 0; }
+/* 脚注列表点 ↩ 跳回来：上标闪一下 */
+@keyframes ggt-fn-flash { 0%, 60% { background: var(--text-highlight-bg); } 100% { background: transparent; } }
+.ggt-fn.is-flash { animation: ggt-fn-flash 1.6s ease-out; border-radius: 3px; }
 .ggt-width-box .ggt-fx-input { font-family: inherit; }
 .ggt-fx-preview { padding: 6px 8px; border-radius: 6px; background: var(--background-secondary); color: var(--text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ggt-fx-preview.is-error { color: var(--text-error); }

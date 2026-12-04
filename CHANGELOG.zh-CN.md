@@ -4,6 +4,15 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-04
+
+### 改进
+- 格子里的脚注，鼠标停在上面弹出的内容现在是渲染好的（#27）：加粗、链接、HTML 标签都正常显示，脚注定义里缩进的续行也一起显示，样子和 Obsidian 自己的悬停预览一样。以前显示的是原文提示条，只有定义的第一行。
+
+### 修复
+- 改了脚注的内容（脚注定义或行内脚注）后切到阅读视图，格子里的脚注悬停看到的还是旧内容，要重新打开笔记才更新（#27）。现在悬停时总是取最新的内容。
+- 阅读视图底下脚注列表里的 ↩ 跳不回表格里的脚注（#27）。现在点 ↩ 会滚到表格里对应的上标，并闪一下。
+
 ## [0.36.0] - 2026-12-04
 
 ### 新增
@@ -581,7 +590,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.36.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.36.1...HEAD
+[0.36.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.36.0...0.36.1
 [0.36.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.35.0...0.36.0
 [0.35.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.2...0.35.0
 [0.34.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.34.1...0.34.2

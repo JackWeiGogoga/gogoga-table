@@ -2,7 +2,7 @@
  * 格子里的脚注（gogoga-table#27）：格子是一格一格单独渲染的，看不到笔记底下的脚注定义，
  * `[^1]` 渲染成普通的「1」，`^[…]` 在格子里多出一个脚注列表、编号还从 1 算起。
  * 渲染前把它们换成上标，编号按整篇笔记的顺序算（和阅读视图一样：引用按第一次出现编号，没有定义的不算脚注；
- * 行内脚注每处一个号），悬停显示脚注内容
+ * 行内脚注每处一个号）。悬停时的内容不写进上标，悬停那一刻再取最新的（见 host.ts 的 footnotePopover）
  */
 
 export interface FootnoteIndex {
@@ -73,8 +73,26 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function sup(n: number | string, tip: string, attrs: string): string {
-  return `<sup class="footnote-ref ggt-fn" data-fn="${n}"${attrs} aria-label="${esc(tip)}"><a class="footnote-link">[${n}]</a></sup>`;
+function sup(n: number | string, attrs: string): string {
+  return `<sup class="footnote-ref ggt-fn" data-fn="${n}"${attrs}><a class="footnote-link">[${n}]</a></sup>`;
+}
+
+/**
+ * 脚注 id 的完整定义（悬停浮窗用）：第一行冒号后面的，加上后面缩进的续行（中间可以隔空行），去掉缩进。
+ * 不在代码块里找；没有这个定义返回 null
+ */
+export function footnoteDef(doc: string, id: string): string | null {
+  const line = footnoteIndex(doc).defLine.get(id);
+  if (line === undefined) return null;
+  const lines = doc.split("\n");
+  const out = [DEF_RE.exec(lines[line])?.[2] ?? ""];
+  for (let i = line + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^(?: {4}|\t)/.test(l)) out.push(l.replace(/^(?: {4}|\t)/, ""));
+    else if (!l.trim() && /^(?: {4}|\t)\S/.test(lines.slice(i + 1).find((x) => x.trim()) ?? "")) out.push("");
+    else break;
+  }
+  return out.join("\n").trim();
 }
 
 /** 格子的 Markdown 里的脚注换成上标；行内代码里的不动，没有定义的引用照原样留着 */
@@ -88,12 +106,12 @@ export function markFootnotes(md: string, idx: FootnoteIndex): string {
     let html: string | null = null;
     if (m[1] !== undefined) {
       const n = idx.ref.get(m[1]);
-      if (n !== undefined) html = sup(n, idx.def.get(m[1]) ?? "", ` data-fn-id="${esc(m[1])}"`);
+      if (n !== undefined) html = sup(n, ` data-fn-id="${esc(m[1])}"`);
     } else {
       // 同样文字的行内脚注可能有好几处：按顺序取还没用过的那个号
       const hit = idx.inline.find((x) => x.text === m[2] && !used.has(x.n));
       if (hit) used.add(hit.n);
-      html = sup(hit ? hit.n : "*", m[2], "");
+      html = sup(hit ? hit.n : "*", ` data-fn-text="${esc(m[2])}"`);
     }
     if (html === null) continue;
     out += md.slice(last, at) + html;

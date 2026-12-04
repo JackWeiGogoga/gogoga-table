@@ -5,7 +5,7 @@ import { activeTableEditor, TABLE_COMMANDS } from "./editor/editor";
 import { emptyTable, serializeTable } from "./core/table";
 import { GridModal, insertTableText, textToTable } from "./obsidian/insert";
 import { canPasteTableAt, gridToTable, insertTableAtSelection, pastedGrid, pastedSource } from "./obsidian/paste";
-import { DEFAULT_SETTINGS, makeFactory, type TableHostFactory, type TableSettings } from "./obsidian/host";
+import { DEFAULT_SETTINGS, footnoteBackref, makeFactory, type TableHostFactory, type TableSettings } from "./obsidian/host";
 import { livePreviewTables } from "./obsidian/live-preview";
 import { readingProcessor } from "./obsidian/reading";
 import { changeMasterPassword, forgetMasterPassword, keychain } from "./obsidian/secret";
@@ -55,6 +55,9 @@ export default class TablePlugin extends Plugin {
       this.settings.zebra = true;
       await this.saveData(this.settings);
     }
+    // 脚注列表的 ↩ 跳回格子里的上标（#27）：捕获阶段，赶在 Obsidian 处理链接之前；弹出的窗口里也要
+    this.registerDomEvent(activeDocument, "click", footnoteBackref, { capture: true });
+    this.registerEvent(this.app.workspace.on("window-open", (_w, win) => this.registerDomEvent(win.document, "click", footnoteBackref, { capture: true })));
     initWhatsNew(this, {
       name: "gogoga Table",
       icon: "table",

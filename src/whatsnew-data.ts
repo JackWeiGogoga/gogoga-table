@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.36.1",
+  "date": "2026-12-04",
+  "zh": "### 改进\n- 格子里的脚注，鼠标停在上面弹出的内容现在是渲染好的（#27）：加粗、链接、HTML 标签都正常显示，脚注定义里缩进的续行也一起显示，样子和 Obsidian 自己的悬停预览一样。以前显示的是原文提示条，只有定义的第一行。\n\n### 修复\n- 改了脚注的内容（脚注定义或行内脚注）后切到阅读视图，格子里的脚注悬停看到的还是旧内容，要重新打开笔记才更新（#27）。现在悬停时总是取最新的内容。\n- 阅读视图底下脚注列表里的 ↩ 跳不回表格里的脚注（#27）。现在点 ↩ 会滚到表格里对应的上标，并闪一下。",
+  "en": "### Changed\n- Hovering a footnote in a cell now shows its content rendered (#27): bold, links and HTML show properly, indented continuation lines of the definition are included, and it looks like Obsidian's own hover preview. It used to be a plain-text tooltip with only the first line of the definition.\n\n### Fixed\n- After editing a footnote's content (its definition or an inline footnote), switching to reading view still showed the old content when hovering the footnote in a cell until the note was reopened (#27). Hovering now always shows the current content.\n- The ↩ links in the footnote list at the bottom of reading view didn't jump back to footnotes in tables (#27). Clicking ↩ now scrolls to the matching superscript in the table and briefly highlights it."
+ },
+ {
   "version": "0.36.0",
   "date": "2026-12-04",
   "zh": "### 新增\n- 列宽可以设成具体的数值了（群友反馈：想按电脑和手机的屏幕定一个合适的宽度）。列菜单里的「设置列宽…」弹出输入框，填像素数（40～2000），回车或点确定；选中一片跨几列时，右键菜单里的「设置列宽…」把这几列设成一样宽。\n\n### 修复\n- Minimal、Border 等主题下，表格宽度被限制在正文宽度里，拖宽的列被挤窄（群友反馈）。这些主题给笔记里所有表格都设了最大宽度，现在插件的表格不受它影响，和默认主题一样能比正文宽、左右滑动看。\n- 格子里列表后面空一行再写顶格的文字，显示时这段文字会缩进到列表最后一项里（群友反馈）。现在和编辑时一样顶格显示，中间的空行照样保留。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-11-30",
   "zh": "### 修复\n- 笔记从外面更新后（比如从别的设备同步过来，或被其他软件、插件修改），如果光标正好在表格附近，接着改格子，内容可能会丢：表格里显示的是新内容，笔记里存的还是旧内容，也没有提示。原因是 Obsidian 自己的表格会在后台打开一个看不见的编辑框，拦下这次修改，之后又没能写进笔记。现在写入前会先把它关掉。\n- 按住 ⌘ / Ctrl，鼠标停在格子里的链接上时，会弹出两个叠在一起的预览。现在只弹一个，和 Obsidian 自己的表格一样：默认不用按 ⌘ / Ctrl，也可以在「页面预览」里改「预览模式」的设置。",
   "en": "### Fixed\n- Edits to a cell could be lost after the note was updated from outside (for example, synced from another device, or changed by another app or plugin) while the cursor was near the table: the table showed the new text, but the note still had the old text, with no warning. Obsidian's own table opened a hidden editor in the background, blocked the edit, then failed to write it to the note. That hidden editor is now closed before anything is written.\n- Holding ⌘ / Ctrl and hovering over a link in a cell opened two previews on top of each other. Only one opens now, as in Obsidian's own tables: by default you don't need to hold ⌘ / Ctrl, and you can change this for Reading view in the Page preview settings."
- },
- {
-  "version": "0.32.1",
-  "date": "2026-11-30",
-  "zh": "### 修复\n- 编辑格子时输入 `[[#`，现在会列出当前笔记的标题；输入 `[[笔记#`，会列出那篇笔记的标题（#25）。继续打字可以筛选，↑↓ 选、回车插入。插入的链接和 Obsidian 在正文里补全的一样，标题里有看不见的字符时也能正常跳转。以前一打 `#`，补全列表就没了。\n- 链接还没写完时，输入空格和 `#`（比如 `[[笔记 #`），不再弹出标签列表。\n- 补全列表比较长时，用 ↑↓ 选，列表会跟着滚动。",
-  "en": "### Fixed\n- Typing `[[#` while editing a cell now lists the current note's headings, and `[[note#` lists that note's headings (#25). Keep typing to filter, use ↑↓ to choose, and press Enter to insert. The links match the ones Obsidian inserts in the note text, so headings with invisible characters work too. Before, the list closed as soon as you typed `#`.\n- Typing a space and `#` in an unfinished link (such as `[[note #`) no longer opens the tag list.\n- When a suggestion list is long, it now scrolls as you move with ↑↓."
  }
 ];

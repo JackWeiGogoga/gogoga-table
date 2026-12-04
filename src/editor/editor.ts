@@ -116,6 +116,8 @@ export interface EditorHost {
   openFootnote?(n: number, id: string | null, ev: MouseEvent): void;
   /** 鼠标悬停在格子里的双链上：页面预览 */
   hoverLink?(ev: MouseEvent, href: string, el: HTMLElement): void;
+  /** 鼠标移到格子里的脚注上（el）/ 移开（null）：弹出 / 收起脚注内容 */
+  hoverFootnote?(el: HTMLElement | null): void;
   /** 右键格子里的双链：宿主弹出原生的链接菜单（新标签页打开、重命名、移动……）；不给就照常弹格子菜单 */
   linkMenu?(ev: MouseEvent, href: string): void;
   /**
@@ -2242,6 +2244,12 @@ export class TableEditor {
       const link = (ev.target as HTMLElement).closest<HTMLAnchorElement>("a.internal-link");
       const href = link?.dataset.href ?? link?.getAttribute("href");
       if (link && href) this.host.hoverLink?.(ev, href, link);
+      const fn = (ev.target as HTMLElement).closest<HTMLElement>(".ggt-fn");
+      if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn);
+    });
+    this.on(this.tableEl, "mouseout", (ev) => {
+      const fn = (ev.target as HTMLElement).closest<HTMLElement>(".ggt-fn");
+      if (fn && !fn.contains(ev.relatedTarget as Node | null)) this.host.hoverFootnote?.(null);
     });
     // 加密格子的按钮：解锁、显示 / 隐藏明文、复制明文（只读时也能用）
     this.on(this.tableEl, "click", (ev) => {
