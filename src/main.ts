@@ -32,6 +32,11 @@ export default class TablePlugin extends Plugin {
     return this.factory?.secrets ?? null;
   }
 
+  /** 按设置里的默认值（文字大小、对齐、样式……）给一张表格套样式：gogoga Mind Map 查看备注时画的表格也调这个，和编辑备注时（这里画的）一样 */
+  styleTable(root: HTMLElement): void {
+    this.factory?.style(root);
+  }
+
   /** 状态列、多选列的选项预设（#31）：gogoga Mind Map 的节点表格也读这里 */
   get optionPresets(): OptionPreset[] {
     return cleanPresets(this.settings.optionPresets);

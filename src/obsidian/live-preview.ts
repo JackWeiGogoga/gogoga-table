@@ -16,6 +16,7 @@ import { parseTable, type Table } from "../core/table";
 import { clearSearchMark, sameTable, TableEditor } from "../editor/editor";
 import type { TableHostFactory } from "./host";
 import { diagRef } from "./diag-ref";
+import { closeMenus } from "../editor/close-menus";
 
 
 function docLines(doc: Text): string[] {
@@ -52,6 +53,8 @@ class TableWidget extends WidgetType {
     wrap.className = "ggt-lp";
     this.dom = wrap;
     this.place(wrap);
+    // 捕获阶段先关掉开着的菜单（下面拦住了冒泡的 mousedown，菜单自己收不到，见 closeMenus）
+    wrap.addEventListener("pointerdown", closeMenus, true);
     // 表格里的事件不往编辑器上冒：我们的格子也是 <td>/<th>，Obsidian 自己的表格逻辑看到会把整张表重新排版
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
