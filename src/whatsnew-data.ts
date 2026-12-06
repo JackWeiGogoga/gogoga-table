@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.40.0",
+  "date": "2026-12-06",
+  "zh": "### 新增\n- callout 里的表格也由插件接管了（用户反馈）。光标在 callout 外面时，callout 照常显示，里面的表格带着合并单元格、颜色和列宽；点进 callout 就能像别的表格一样编辑，在表格里操作时 callout 不会收起来。阅读模式和导出也会显示这些效果。表格可以紧跟在 callout 标题下面。",
+  "en": "### Added\n- Tables in callouts are now handled by the plugin too (user feedback). With the cursor outside the callout, Obsidian shows the callout as usual and the table inside it shows merged cells, colors and column widths. Click the callout to edit it: the table can be edited like any other, and the callout stays open while you work in the table. Reading view and exports show them too. A table can sit right under the callout title."
+ },
+ {
   "version": "0.39.1",
   "date": "2026-12-06",
   "zh": "### 修复\n- 数字列的小数位改小（比如从 3 位改成 1 位）后没有变化：之前补上的 0 还留着。现在多补的 0 会按新的位数去掉；自己输入的数字不会被四舍五入掉。\n- 用 Cupertino 这类把表格字号写成相对大小的主题时，阅读视图里表格的字比实时预览小一号、表格窄一截，切换视图时表格会变宽变窄。现在两个视图字号一样。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-03",
   "zh": "### 修复\n- 有多行格子、比窗口还高的表格，点勾选或改完格子后，画面会一下跳到笔记底部（群友反馈）。格子里换行多的时候容易遇到，表格在笔记最后、下面显示反向链接时最明显。现在画面停在原处。",
   "en": "### Fixed\n- In a table taller than the window with multi-line cells, ticking a checkbox or finishing a cell edit could make the view jump to the bottom of the note (user feedback). It showed most when the table sits at the end of the note with backlinks shown below it. The view now stays where it is."
- },
- {
-  "version": "0.34.0",
-  "date": "2026-12-03",
-  "zh": "### 新增\n- 设置里可以给所有表格定默认的文字大小和对齐方式了（#27），在「行距」下面：「文字大小」有很小、小、正常、大、很大五档，「对齐方式」有左对齐、居中、右对齐。没单独设过整表文字大小的表格、没设过对齐的列，都按这里显示；单独设过的不受影响。这两项只改显示，不往笔记里写，所以没装插件时这些列还是左对齐。默认文字大小不是「正常」时，可以在表格左上角菜单里把单张表设回「正常」；选和默认一样的那档，这张表就重新跟着设置走。",
-  "en": "### Added\n- Default text size and alignment for all tables (#27), in settings below Row spacing. Text size has five steps from Smallest to Largest; Alignment can be Left, Center or Right. Tables without their own Table text size, and columns without their own alignment, use these settings; tables and columns you've set yourself keep their settings. Display only — nothing is written to your notes, so without the plugin these columns are left-aligned. When the default text size isn't Normal, you can set a single table back to Normal from its table menu; picking the same size as the default makes the table follow the setting again."
  }
 ];

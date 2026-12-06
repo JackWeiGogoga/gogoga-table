@@ -8,7 +8,8 @@
 
 import { withFootnotes } from "./host";
 import { type App, MarkdownRenderChild, type MarkdownPostProcessorContext, MarkdownRenderer, MarkdownView, TFile } from "obsidian";
-import { blankLine, blockTable, findTables, type TableBlock, writeBlock } from "../core/find";
+import { blankLine, blockTable, findTables, linePrefix, type TableBlock, writeBlock } from "../core/find";
+import type { EditorView } from "@codemirror/view";
 import { parseRef, type Table } from "../core/table";
 import { merges } from "../core/ops";
 import { canIndent, indentTable } from "../core/indent";
@@ -132,7 +133,7 @@ function domSize(tableEl: HTMLTableElement): [number, number] {
 /**
  * 导出 PDF：Obsidian 把整篇笔记一次渲染成一大块再调后处理，getSectionInfo 一律是 null，拿不到行号。
  * 这时读整篇原文，把顶格（或列表里前面空一行）的表格按顺序和页面上的原生表格对上：
- * 引用块、callout 里的不归我们管，跳过；行数列数对不上的那张不换，保持原生，不会把别的表的样式套上去。
+ * 引用块、callout 里的另外按内容对（pairQuotes）；行数列数对不上的那张不换，保持原生，不会把别的表的样式套上去。
  * 只读：不写回、没有手柄。格子里的 Markdown 异步渲染，把等待交给 Obsidian（ctx.promises），印之前会等它们画完
  */
 async function exportProcessor(
@@ -144,7 +145,7 @@ async function exportProcessor(
 ): Promise<void> {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof TFile)) return;
-  const tables = Array.from(el.querySelectorAll<HTMLTableElement>("table")).filter((t) => !t.closest(`blockquote, ${OTHERS}`));
+  const tables = Array.from(el.querySelectorAll<HTMLTableElement>("table")).filter((t) => !t.closest(`blockquote, .callout, ${OTHERS}`));
   if (!el.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
   const quoted = pairQuotes(el, lines, findTables(lines, { quotes: true }));
@@ -263,14 +264,14 @@ function looksSame(tableEl: HTMLTableElement, table: Table): boolean {
   );
 }
 
-/** 在引用里、又不在 callout 和嵌入里的原生表格，引用有几层 */
+/** 在引用或 callout 里、又不在嵌入里的原生表格，引用有几层（callout 也是一层） */
 function quoteDepthOf(tableEl: HTMLElement, root: HTMLElement): number {
   let n = 0;
-  for (let p = tableEl.parentElement; p && p !== root.parentElement; p = p.parentElement) if (p.tagName === "BLOCKQUOTE") n++;
+  for (let p = tableEl.parentElement; p && p !== root.parentElement; p = p.parentElement) if (p.tagName === "BLOCKQUOTE" || p.classList.contains("callout")) n++;
   return n;
 }
 
-const OTHERS = ".ggt, .callout, .internal-embed, .markdown-embed";
+const OTHERS = ".ggt, .internal-embed, .markdown-embed";
 
 /**
  * 引用里的表格和页面上的对上。有的写法我们不管（前缀不一致），Obsidian 照样画成表格，不能按第几张来对：
@@ -278,7 +279,7 @@ const OTHERS = ".ggt, .callout, .internal-embed, .markdown-embed";
  * 不一样多就分不清是哪张（编辑会写到另一张上），都保持原生
  */
 function pairQuotes(root: HTMLElement, lines: string[], blocks: TableBlock[]): [HTMLTableElement, TableBlock][] {
-  const tables = Array.from(root.querySelectorAll<HTMLTableElement>("blockquote table")).filter((t) => !t.closest(OTHERS));
+  const tables = Array.from(root.querySelectorAll<HTMLTableElement>("blockquote table, .callout table")).filter((t) => !t.closest(OTHERS));
   if (!tables.length) return [];
   const depths = new Map(tables.map((t) => [t, quoteDepthOf(t, root)]));
   const found = blocks.flatMap((block) => {
@@ -317,6 +318,11 @@ function queueDetached(app: App, factory: TableHostFactory, el: HTMLElement, ctx
           if (!roots.has(root)) roots.set(root, c);
           continue;
         }
+        // 实时预览里光标不在 callout 里时，Obsidian 把整块 callout 渲染好再放进编辑器：里面的表格按编辑器里的原文换
+        if (sec.closest(".cm-callout")) {
+          liveCallout(app, factory, sec, c);
+          continue;
+        }
         // 挂上页面了：只管 Obsidian 界面之外的看不见的容器（悬停预览、弹窗这些照旧不管）
         const host = offPageHost(sec);
         if (host && !hosts.has(host)) hosts.set(host, c);
@@ -329,6 +335,59 @@ function queueDetached(app: App, factory: TableHostFactory, el: HTMLElement, ctx
     }, 0);
   });
   return detachedDone;
+}
+
+/**
+ * 实时预览里渲染好的 callout（光标在外面时）：里面的原生表格换成插件的表格（只读，合并、颜色、列宽都在）。
+ * 按编辑器里的原文对（可能还没存盘），只和这一块 callout 里的表格比。点表格：光标放进 callout 里表格上面一行，
+ * Obsidian 把 callout 展开成源码，表格变成能编辑的那张
+ */
+function liveCallout(app: App, factory: TableHostFactory, sec: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+  const box = sec.closest<HTMLElement>(".cm-callout");
+  let view: EditorView | null = null;
+  app.workspace.iterateAllLeaves((leaf) => {
+    const cm = leaf.view instanceof MarkdownView ? (leaf.view.editor as unknown as { cm?: EditorView }).cm : undefined;
+    if (box && cm?.contentDOM.contains(box)) view = cm;
+  });
+  const ev = view as EditorView | null;
+  if (!box || !ev) return;
+  const doc = ev.state.doc;
+  let start: number;
+  try {
+    start = doc.lineAt(ev.posAtDOM(box)).number - 1;
+  } catch {
+    return;
+  }
+  const lines = doc.toString().split("\n");
+  let end = start + 1;
+  while (end < lines.length && linePrefix(lines[end]).includes(">")) end++;
+  const blocks = findTables(lines, { quotes: true }).filter((b) => b.callout && b.start > start && b.start < end);
+  for (const [tableEl, block] of pairQuotes(sec, lines, blocks)) {
+    const table = blockTable(lines, block);
+    if (!table) continue;
+    const holder = createDiv({ cls: "ggt-reading" });
+    tableEl.replaceWith(holder);
+    const child = new TableChild(holder);
+    child.original = tableEl;
+    markWrap(child, holder);
+    ctx.addChild(child);
+    const editor = new TableEditor(holder, table, factory.host(ctx.sourcePath, child, { onChange: () => {}, readonly: true }));
+    child.editor = editor;
+    factory.style(editor.root);
+    // 表格自己把鼠标事件拦下了（不让 Obsidian 当成它的表格），callout 收不到点击：这里替它把光标放进 callout
+    holder.addEventListener(
+      "mousedown",
+      (e) => {
+        if (e.button !== 0) return;
+        const at = doc.line(block.start).to;
+        if (at > ev.state.doc.length) return;
+        e.preventDefault();
+        ev.dispatch({ selection: { anchor: at } });
+        ev.focus();
+      },
+      true,
+    );
+  }
 }
 
 /** body 下面直接挂着的、不是 Obsidian 界面（主窗口、悬停预览、弹窗、菜单、打印）的那一层；别的插件为导出临时建的容器 */
@@ -348,7 +407,7 @@ async function patchOffPage(app: App, host: HTMLElement, ctx: MarkdownPostProces
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof TFile)) return;
   const tables = Array.from(host.querySelectorAll<HTMLTableElement>("table")).filter(
-    (t) => !t.closest(`blockquote, ${OTHERS}`) && !t.dataset.ggtPatched,
+    (t) => !t.closest(`blockquote, .callout, ${OTHERS}`) && !t.dataset.ggtPatched,
   );
   if (!host.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");

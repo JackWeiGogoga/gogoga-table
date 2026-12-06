@@ -174,7 +174,7 @@ The table processing itself is fast: on 2,000 rows × 20 columns, parsing, writi
 ## Current scope
 
 - An Advanced Tables formula comment (`<!-- TBLFM -->`) or a block id (`^id`) under a table is kept as is, with our comment after it, so formulas and block references keep working.
-- Tables at the start of a line, and tables indented under a list item (right after the item or after one blank line, every row with the same indentation). Tables in regular blockquotes (lines starting with `>`) work too, including nested blockquotes and blockquotes in lists: every line needs the same `>` prefix, and if there is text above the table in the blockquote, put an empty line (a single `>`) between them. Tables in code blocks and callouts, and indented text outside lists, are left to Obsidian.
+- Tables at the start of a line, and tables indented under a list item (right after the item or after one blank line, every row with the same indentation). Tables in regular blockquotes (lines starting with `>`) work too, including nested blockquotes and blockquotes in lists: every line needs the same `>` prefix, and if there is text above the table in the blockquote, put an empty line (a single `>`) between them. Tables in callouts work the same way. Tables in code blocks, and indented text outside lists, are left to Obsidian.
 - A table directly after a paragraph (no blank line in between) is left to Obsidian.
 - When exporting to PDF, or exporting a note to an image with the Export Image plugin, tables look the same as in the note (read-only).
 - Items other plugins add to the right-click menu (such as adjustable-media's "Wrap in a layout") are merged into the table's own menu, at the end, instead of a second menu popping up.

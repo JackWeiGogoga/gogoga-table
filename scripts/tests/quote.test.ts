@@ -40,12 +40,35 @@ test("各种引用：认得出来，前缀原样", () => {
   }
 });
 
+test("callout 里的：认得出来，标上 callout；普通引用不标（小红书反馈）", () => {
+  const cases: [string, string[], number, string, number][] = [
+    ["紧跟在标题下面", ["> [!note] 标题", ...pre("> ", T)], 1, "> ", 1],
+    ["空一行、可折叠", ["> [!note]- 标题", ">", ...pre("> ", T)], 2, "> ", 1],
+    ["前面有文字", ["> [!tip]", "> 文字", ">", ...pre("> ", T)], 3, "> ", 1],
+    ["引用里的 callout", pre("> ", ["> [!tip]", ...pre("> ", T)]), 1, "> > ", 2],
+    ["callout 里的引用", ["> [!tip]", ">", ...pre("> > ", T)], 2, "> > ", 2],
+    ["列表里的 callout", ["- 项", "\t> [!note]", ...pre("\t> ", T)], 2, "\t> ", 1],
+    ["带注释", ["> [!note]", ...pre("> ", [...T, META])], 1, "> ", 1],
+  ];
+  for (const [name, doc, start, indent, quote] of cases) {
+    const bs = find(doc);
+    assert.equal(bs.length, 1, name + "\n" + doc.join("\n"));
+    assert.deepEqual([bs[0].start, bs[0].indent, bs[0].quote, bs[0].callout], [start, indent, quote, true], name);
+    assert.deepEqual(blockTable(doc, bs[0])!.cells, [["甲", "乙"], ["1", "2"], ["3", "4"]], name);
+  }
+  assert.equal(find(pre("> ", T))[0].callout, undefined, "普通引用不标");
+  // 改了写回：每行还在 callout 里，标题不动
+  const doc = ["> [!note] 标题", ...pre("> ", T), "", "外面"];
+  const b = find(doc)[0];
+  const t = blockTable(doc, b)!;
+  t.cells[1][0] = "改";
+  const out = [...doc.slice(0, b.start), ...writeBlock(t, b), ...doc.slice(b.stop)];
+  assert.deepEqual(out, ["> [!note] 标题", "> | 甲 | 乙 |", "> | --- | --- |", "> | 改 | 2 |", "> | 3 | 4 |", "", "外面"]);
+});
+
 test("拿不准的、Obsidian 不当成表格的：都不认", () => {
-  none("callout", ["> [!note] 标题", ...pre("> ", T)]);
-  none("callout 空一行", ["> [!note]- 标题", ">", ...pre("> ", T)]);
-  none("引用里的 callout", pre("> ", ["> [!tip]", ...pre("> ", T)]));
-  none("callout 里的引用", ["> [!tip]", ">", ...pre("> > ", T)]);
-  none("列表里的 callout", ["- 项", "\t> [!note]", ...pre("\t> ", T)]);
+  none("callout 里文字紧跟表格", ["> [!note]", "> 文字", ...pre("> ", T)]);
+  none("callout 标题行后面接着写的表格（还在标题行）", ["> [!note] | 甲 | 乙 |", ...pre("> ", T.slice(1))]);
   none("文字紧跟表格", pre("> ", ["文字", ...T]));
   none("里层的文字紧跟着外层的表格（续行）", ["> > 文字", ...pre("> ", T)]);
   none("没带 > 的续行后面", ["> 文字", "续行", ...pre("> ", T)]);

@@ -4,6 +4,11 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-06
+
+### 新增
+- callout 里的表格也由插件接管了（用户反馈）。光标在 callout 外面时，callout 照常显示，里面的表格带着合并单元格、颜色和列宽；点进 callout 就能像别的表格一样编辑，在表格里操作时 callout 不会收起来。阅读模式和导出也会显示这些效果。表格可以紧跟在 callout 标题下面。
+
 ## [0.39.1] - 2026-12-06
 
 ### 修复
@@ -627,7 +632,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.40.0...HEAD
+[0.40.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.1...0.40.0
 [0.39.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.0...0.39.1
 [0.39.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.38.0...0.39.0
 [0.38.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.37.0...0.38.0

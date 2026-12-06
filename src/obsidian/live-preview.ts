@@ -19,6 +19,64 @@ import { diagRef } from "./diag-ref";
 import { closeMenus } from "../editor/close-menus";
 
 
+/**
+ * callout 里的表格在编辑（焦点在表格里）时，别让 Obsidian 把 callout 收起来：它只在编辑器本身有焦点时展开 callout
+ * （焦点进了我们的输入框就算没焦点），但 callout 里有搜索高亮时也保持展开。焦点进表格时在表格第一行的头一个字上
+ * 加一个搜索高亮（这一行被表格盖着，看不见），焦点离开表格时去掉。
+ * 编辑器的焦点变化晚一拍才通知（setTimeout），在 focusin 里加上来得及，Obsidian 重算时已经看到高亮
+ */
+const HOLD = "obsidian-search-match-highlight";
+type HoldEditor = {
+  addHighlights?: (ranges: { from: { line: number; ch: number }; to: { line: number; ch: number } }[], cls: string, removePrevious?: boolean, unfold?: boolean) => void;
+  removeHighlights?: (cls: string) => void;
+  hasHighlight?: (cls: string) => boolean;
+};
+type HoldDom = HTMLElement & { ggtCallout?: boolean; ggtRelease?: (() => void) | null };
+
+function holdCallout(view: EditorView, wrap: HoldDom): void {
+  if (!wrap.ggtCallout) return;
+  const editor = view.state.field(editorInfoField, false)?.editor as unknown as HoldEditor | undefined;
+  if (!editor?.addHighlights || !editor.removeHighlights) return;
+  // 已经按着：高亮还在就不用再加（在表格里换格子时焦点也会进出）；被别人清掉了（关搜索框）就重新加
+  if (wrap.ggtRelease) {
+    if (editor.hasHighlight?.(HOLD) ?? true) return;
+    wrap.ggtRelease();
+  }
+  let line;
+  try {
+    line = view.state.doc.lineAt(view.posAtDOM(wrap));
+  } catch {
+    return;
+  }
+  if (line.to <= line.from) return;
+  // 用户自己的搜索高亮还在（搜索框开着）：去掉时会一起去掉，这时不去，等搜索框关掉时一起清
+  const theirs = editor.hasHighlight?.(HOLD) ?? false;
+  const n = line.number - 1;
+  try {
+    editor.addHighlights([{ from: { line: n, ch: 0 }, to: { line: n, ch: 1 } }], HOLD, false, false);
+  } catch {
+    return;
+  }
+  // 焦点真的去了别处才放开：编辑器本身、别的表格、菜单弹窗以外的输入框。去了菜单、弹窗，或者哪里都没有（右键菜单、
+  // 点了空白处）都还按着，不然右键「合并单元格」时 callout 先收起来，表格没了，菜单点了也没用
+  const doc = wrap.ownerDocument;
+  const onFocus = (e: FocusEvent) => {
+    const t = e.target as HTMLElement | null;
+    if (!t || !t.closest || wrap.contains(t)) return;
+    const away =
+      t.classList.contains("cm-content") ||
+      !!t.closest(".ggt-lp, .ggt-reading") ||
+      (!!t.closest("input, textarea, [contenteditable='true']") && !t.closest(".ggt-menu, .menu, .modal-container, .popover, .suggestion-container"));
+    if (away) wrap.ggtRelease?.();
+  };
+  doc.addEventListener("focusin", onFocus, true);
+  wrap.ggtRelease = () => {
+    wrap.ggtRelease = null;
+    doc.removeEventListener("focusin", onFocus, true);
+    if (!theirs) editor.removeHighlights?.(HOLD);
+  };
+}
+
 function docLines(doc: Text): string[] {
   const out: string[] = [];
   for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
@@ -40,12 +98,14 @@ class TableWidget extends WidgetType {
     readonly quote = 0,
     /** 改动前这张表实际画出来多高（没量过是 -1）：当新表格的估计高度 */
     private readonly lastHeight = -1,
+    /** 在 callout 里：光标得留在 callout 里面，出去了 Obsidian 就把整块换成渲染好的样子，表格跟着没了 */
+    readonly callout = false,
   ) {
     super();
   }
 
   eq(other: TableWidget): boolean {
-    return other.source === this.source && other.depth === this.depth && other.quote === this.quote;
+    return other.source === this.source && other.depth === this.depth && other.quote === this.quote && other.callout === this.callout;
   }
 
   toDOM(view: EditorView): HTMLElement {
@@ -59,6 +119,8 @@ class TableWidget extends WidgetType {
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
     }
+    // callout 里的：焦点在表格里时 callout 保持展开（见 holdCallout）
+    wrap.addEventListener("focusin", () => holdCallout(view, wrap));
     const owner = new Component();
     owner.load();
     (wrap as HTMLElement & { ggtOwner?: Component }).ggtOwner = owner;
@@ -106,10 +168,14 @@ class TableWidget extends WidgetType {
     }
     if (this.quote) dom.style.setProperty("--ggt-quote", String(this.quote));
     else dom.style.removeProperty("--ggt-quote");
+    (dom as HoldDom).ggtCallout = this.callout;
   }
 
   destroy(dom: HTMLElement): void {
-    const d = dom as HTMLElement & { ggtEditor?: TableEditor; ggtOwner?: Component; ggtCleanup?: () => void };
+    const d = dom as HTMLElement & { ggtEditor?: TableEditor; ggtOwner?: Component; ggtCleanup?: () => void } & HoldDom;
+    // 拿下来时还按着 callout：放到下一拍去掉（这时可能在编辑器更新里，不能再发更新）
+    const release = d.ggtRelease;
+    if (release) window.setTimeout(release, 0);
     d.ggtCleanup?.();
     d.ggtEditor?.destroy();
     d.ggtOwner?.unload();
@@ -286,6 +352,17 @@ function writeBack(view: EditorView, dom: HTMLElement, table: Table): void {
   noteTableWrite(view, "cell", changes.length);
 }
 
+/**
+ * callout 里的表格：表格下面那一行已经不在 callout 里（引用层数变少）时，放到表格上面一行的末尾，
+ * 光标还在 callout 里，Obsidian 不会把整块收起来。其他情况照旧放到 pos（不在 callout 里返回 null）
+ */
+function stayInCallout(doc: Text, tableFrom: number, pos: number, callout: boolean): number | null {
+  if (!callout || tableFrom === 0) return null;
+  const depth = (l: string) => linePrefix(l).split(">").length - 1;
+  const below = pos <= doc.length ? doc.lineAt(pos).text : "";
+  return depth(below) < depth(doc.lineAt(tableFrom).text) ? tableFrom - 1 : null;
+}
+
 /** 光标从 tableFrom 开始的表格出来，放到 pos 那一行的哪里：引用里的表格，放到那一行的 > 后面（放在 > 前面打字，引用就断了） */
 function besideTable(doc: Text, tableFrom: number, pos: number): number {
   const line = doc.lineAt(pos);
@@ -299,12 +376,13 @@ function besideTable(doc: Text, tableFrom: number, pos: number): number {
  * ⌘Z 撤回时编辑器把光标恢复到「改之前」的位置并滚过去；在表格里编辑时编辑器自己的光标一直停在别处
  * （刚打开笔记时是文档开头），不先挪过来，撤回就跳到文档顶部（用户反馈）
  */
-function cursorBesideTable(view: EditorView, at: { from: number; to: number }): void {
+function cursorBesideTable(view: EditorView, at: { from: number; to: number; block?: TableBlock }): void {
   const doc = view.state.doc;
   const head = view.state.selection.main.head;
   if (view.state.selection.ranges.length === 1 && head >= at.from - 1 && head <= at.to + 1) return;
   // 表格下面一行的开头；表格在最后时放到上一行末尾（放在表格后面没有行，挪出表格的守卫会补一个空行）
-  const pos = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
+  const below = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
+  const pos = below >= 0 ? (stayInCallout(doc, at.from, below, !!at.block?.callout) ?? below) : -1;
   if (pos < 0) return;
   view.dispatch({ selection: { anchor: pos }, annotations: Transaction.addToHistory.of(false) });
 }
@@ -364,7 +442,9 @@ function leave(view: EditorView, dom: HTMLElement, where: "above" | "below" | "e
   if (!at) return;
   const doc = view.state.doc;
   const pos = where === "above" ? Math.max(0, at.from - 1) : Math.min(doc.length, at.to + 1);
-  const anchor = where === "above" || (at.block.quote && at.to < doc.length) ? besideTable(doc, at.from, pos) : pos;
+  // Esc 出来：callout 里的表格下面已经出了 callout 时，放到表格上面一行（往下走出来就是离开 callout，照旧）
+  const stay = where === "escape" ? stayInCallout(doc, at.from, pos, !!at.block.callout) : null;
+  const anchor = stay ?? (where === "above" || (at.block.quote && at.to < doc.length) ? besideTable(doc, at.from, pos) : pos);
   view.dispatch({ selection: { anchor }, scrollIntoView: true });
   view.focus();
 }
@@ -397,7 +477,7 @@ function build(state: EditorState, factory: TableHostFactory, prev?: DecorationS
       }
       return undefined;
     });
-    builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)![0]), b.quote, lastHeight) }));
+    builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)![0]), b.quote, lastHeight, !!b.callout) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, Decoration.replace({ block: true }));
@@ -452,21 +532,29 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
         const out = (pos: number): number => {
           let res = pos;
           let back = false;
+          // 表格下面的注释是另一段（没有部件）：从 callout 里的表格挪进注释那一段，还按 callout 里的算
+          let callout = false;
           for (let guard = 0; guard < 8; guard++) {
-            let hit: { from: number; to: number } | null = null;
-            deco.between(res, res, (from, to) => {
+            let hit: { from: number; to: number; callout: boolean } | null = null;
+            deco.between(res, res, (from, to, value) => {
               if (res >= from && res <= to) {
-                hit = { from, to };
+                const w = (value.spec as { widget?: unknown }).widget;
+                hit = { from, to, callout: w instanceof TableWidget && w.callout };
                 return false;
               }
               return undefined;
             });
             if (!hit) break;
-            const h: { from: number; to: number } = hit;
+            const h: { from: number; to: number; callout: boolean } = hit;
             moved = true;
-            if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
+            callout ||= h.callout;
+            const inside = !back && h.to < doc.length ? stayInCallout(doc, h.from, h.to + 1, callout) : null;
+            if (inside !== null) {
+              back = true;
+              res = inside;
+            } else if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
             else {
-              if (!back && pointer && r.empty && pos >= h.from) {
+              if (!back && pointer && r.empty && pos >= h.from && !callout) {
                 append = true;
                 return doc.length + 1;
               }
