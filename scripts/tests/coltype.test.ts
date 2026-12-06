@@ -144,3 +144,22 @@ test("合计行按数字格式写", () => {
   t = setCalc(t, 1, "count");
   assert.equal(t.cells[t.cells.length - 1][1], "2");
 });
+
+test("数字列小数位改成 3 再改回 1：补出来的 0 去掉，真有的位数不丢（小红书 窗前明月光）", () => {
+  let t = parse();
+  t = editCell(t, 2, 1, "3.14159");
+  t = setColType(t, 1, { t: "num", d: 3 });
+  assert.deepEqual([t.cells[1][1], t.cells[2][1]], ["1200.000", "3.14159"]);
+  t = setColType(t, 1, { t: "num", d: 1 });
+  assert.deepEqual([t.cells[1][1], t.cells[2][1]], ["1200.0", "3.14159"]);
+  t = setColType(t, 1, { t: "num", d: 0 });
+  assert.equal(t.cells[1][1], "1200");
+  t = setColType(t, 1, { t: "num", d: 2 });
+  t = setColType(t, 1, { t: "num" });
+  assert.equal(t.cells[1][1], "1200");
+  // 带货币、千分位、百分号也行
+  let u = setColType(parse(), 1, { t: "num", g: 1, u: "¥", d: 3 });
+  assert.equal(u.cells[2][1], "¥35.500");
+  u = setColType(u, 1, { t: "num", g: 1, u: "¥", d: 1 });
+  assert.equal(u.cells[2][1], "¥35.5");
+});

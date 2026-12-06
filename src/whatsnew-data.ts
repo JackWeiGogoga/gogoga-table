@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.39.1",
+  "date": "2026-12-06",
+  "zh": "### 修复\n- 数字列的小数位改小（比如从 3 位改成 1 位）后没有变化：之前补上的 0 还留着。现在多补的 0 会按新的位数去掉；自己输入的数字不会被四舍五入掉。\n- 用 Cupertino 这类把表格字号写成相对大小的主题时，阅读视图里表格的字比实时预览小一号、表格窄一截，切换视图时表格会变宽变窄。现在两个视图字号一样。",
+  "en": "### Fixed\n- Lowering a number column's decimal places (say from 3 to 1) didn't change anything: numbers kept the zeros padded in by the higher setting. Padded trailing zeros are now dropped down to the new setting. Digits you typed yourself are never rounded away.\n- With themes that set the table text size as a relative value (such as Cupertino), tables in reading view had smaller text and came out narrower than in Live Preview, so they changed width when you switched views. Both views now use the same text size."
+ },
+ {
   "version": "0.39.0",
   "date": "2026-12-05",
   "zh": "### 新增\n- 整表菜单「复制整张表格」下面加了「剪切整张表格」：连颜色、列宽、合并一起复制，写进剪贴板后删掉这张表，⌘Z 能撤回。阅读视图里能编辑时也有。\n\n### 改进\n- 十字高亮时，选中的那一格也上色，比整行整列深一些，一眼看出交叉点在哪（群友反馈以前那一格反而没颜色）。悬停模式下鼠标下的那一格也一样；在冻结列里也对。\n\n### 修复\n- 表格外面弹出的菜单（正文右键菜单、别的插件的菜单）开着时点表格的格子，菜单不关。现在会关，点的格子照常选中；全屏表格里也一样。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-03",
   "zh": "### 新增\n- 设置里可以给所有表格定默认的文字大小和对齐方式了（#27），在「行距」下面：「文字大小」有很小、小、正常、大、很大五档，「对齐方式」有左对齐、居中、右对齐。没单独设过整表文字大小的表格、没设过对齐的列，都按这里显示；单独设过的不受影响。这两项只改显示，不往笔记里写，所以没装插件时这些列还是左对齐。默认文字大小不是「正常」时，可以在表格左上角菜单里把单张表设回「正常」；选和默认一样的那档，这张表就重新跟着设置走。",
   "en": "### Added\n- Default text size and alignment for all tables (#27), in settings below Row spacing. Text size has five steps from Smallest to Largest; Alignment can be Left, Center or Right. Tables without their own Table text size, and columns without their own alignment, use these settings; tables and columns you've set yourself keep their settings. Display only — nothing is written to your notes, so without the plugin these columns are left-aligned. When the default text size isn't Normal, you can set a single table back to Normal from its table menu; picking the same size as the default makes the table follow the setting again."
- },
- {
-  "version": "0.33.2",
-  "date": "2026-12-02",
-  "zh": "### 修复\n- 格子里的脚注显示不出来（#27）：`[^1]` 只显示成一个普通的「1」；行内脚注 `^[…]` 编号总从 1 算起，格子里还多出一个脚注列表。现在两种都显示成上标，编号和阅读视图一样按整篇笔记的顺序排。鼠标停在上标上能看到脚注内容；点一下，编辑模式里跳到脚注定义那一行，阅读模式里滚到笔记底部对应的那条脚注。\n- 在比窗口还高的大表格里编辑，画面有时会突然跳到表格底部（B 站反馈）。现在光标被移出表格时，画面停在原处；要滚的话，只滚到你要看的那一行。",
-  "en": "### Fixed\n- Footnotes in cells didn't work (#27): `[^1]` showed as a plain \"1\", and inline footnotes (`^[…]`) were always numbered from 1 and added their own footnote list inside the cell. Both now show as superscripts, numbered in note order like reading view. Hover over one to see the footnote; click it to jump to the footnote definition in Live Preview, or to the matching footnote at the bottom of the note in reading view.\n- Editing a table taller than the window could make the view jump to the bottom of the table (user feedback). The view now stays where it is when the cursor is moved out of the table, and only scrolls to the row you were going to."
  }
 ];
