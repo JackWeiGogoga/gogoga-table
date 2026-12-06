@@ -13,6 +13,7 @@ import type { EditorView } from "@codemirror/view";
 import { parseRef, type Table } from "../core/table";
 import { merges } from "../core/ops";
 import { canIndent, indentTable } from "../core/indent";
+import { canCaption, captionLines } from "../core/caption";
 import { sameTable, TableEditor } from "../editor/editor";
 import type { TableHostFactory } from "./host";
 
@@ -124,6 +125,35 @@ async function sectionText(app: App, ctx: MarkdownPostProcessorContext, text: st
   return file instanceof TFile ? app.vault.cachedRead(file) : "";
 }
 
+/** 笔记里有没有表标题、表注（先粗看一眼，没有就不用每段都找一遍表格） */
+const mayHaveCaption = (text: string) => text.includes('"title":"') || text.includes('"note":"');
+
+/** 阅读视图里这一段是表标题、表注的那一行：加上样式（core/caption.ts） */
+function markCaption(el: HTMLElement, lines: string[], lineStart: number): void {
+  for (const b of findTables(lines)) {
+    if (!canCaption(b) || b.start - 2 > lineStart + 1) continue;
+    const c = captionLines(lines, b);
+    if (c.title === lineStart) el.addClass("ggt-cap-title");
+    if (c.note === lineStart) el.addClass("ggt-cap-note");
+  }
+}
+
+/** 导出 PDF：表格前后那一段是表标题、表注时加上样式（整篇一块，按表格在页面上的位置找前后的段落、再核对文字） */
+function markExportCaption(root: HTMLElement, tableEl: HTMLElement, lines: string[], block: TableBlock): void {
+  if (!canCaption(block)) return;
+  const c = captionLines(lines, block);
+  if (c.title === null && c.note === null) return;
+  let top: HTMLElement = tableEl;
+  while (top.parentElement && top.parentElement !== root) top = top.parentElement;
+  const same = (e: Element | null, line: number) => !!e && squash(e.textContent ?? "") === plainText(lines[line]);
+  if (c.title !== null && same(top.previousElementSibling, c.title)) top.previousElementSibling!.addClass("ggt-cap-title");
+  if (c.note !== null) {
+    let n = top.nextElementSibling;
+    while (n && !n.textContent?.trim() && !n.querySelector("img, table")) n = n.nextElementSibling;
+    if (same(n, c.note)) n!.addClass("ggt-cap-note");
+  }
+}
+
 /** 渲染出来的原生表格有几行几列（表头算一行） */
 function domSize(tableEl: HTMLTableElement): [number, number] {
   const rows = Array.from(tableEl.rows);
@@ -155,6 +185,7 @@ async function exportProcessor(
   const sized: TableEditor[] = [];
   // 先全部对一遍再换：strict（别的插件的渲染）时有一张对不上就整篇都不换，免得把片段里的表套错
   const pairs: [HTMLTableElement, Table][] = [];
+  const caps = mayHaveCaption(lines.join("\n"));
   let bi = 0;
   for (const tableEl of tables) {
     const [rows, cols] = domSize(tableEl);
@@ -173,6 +204,7 @@ async function exportProcessor(
       continue;
     }
     bi = hit + 1;
+    if (caps) markExportCaption(el, tableEl, lines, blocks[hit]);
     pairs.push([tableEl, table]);
   }
   for (const [tableEl, block] of quoted) pairs.push([tableEl, blockTable(lines, block)!]);
@@ -493,6 +525,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
     const text = info.text || (await sectionText(app, ctx, info.text));
     if (!text) return;
     const lines = text.split("\n");
+    if (mayHaveCaption(text)) markCaption(el, lines, info.lineStart);
     const blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
     if (!blocks.length) return;
     // Obsidian 自己画成 <table> 的：顶格的，和列表里前面空一行的。按顺序和渲染出来的 <table> 对上；

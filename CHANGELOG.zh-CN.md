@@ -4,6 +4,11 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-07
+
+### 新增
+- 表标题和表注（用户反馈）。表格菜单「表头行数」后面点「表标题」在表格上面加一行（中间空一行），点「表注」在表格下面加一行，选中占位文字直接打字换掉。都是笔记里的普通一行字，关掉插件、用别的软件打开也看得到。实时预览、阅读视图和导出 PDF 里标题加粗、表注是小一号的灰字。像普通文字一样改；再点一下「表标题」「表注」就连同那一行删掉。只管顶格的表格（列表、引用、callout 里的不管）。那一行被删掉或换成别的段落时，那段字不会被当成标题、表注，去掉时也不会删它。
+
 ## [0.40.0] - 2026-12-06
 
 ### 新增
@@ -632,7 +637,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.40.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.41.0...HEAD
+[0.41.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.40.0...0.41.0
 [0.40.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.1...0.40.0
 [0.39.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.0...0.39.1
 [0.39.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.38.0...0.39.0

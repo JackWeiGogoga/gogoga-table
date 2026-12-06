@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.41.0",
+  "date": "2026-12-07",
+  "zh": "### 新增\n- 表标题和表注（用户反馈）。表格菜单「表头行数」后面点「表标题」在表格上面加一行（中间空一行），点「表注」在表格下面加一行，选中占位文字直接打字换掉。都是笔记里的普通一行字，关掉插件、用别的软件打开也看得到。实时预览、阅读视图和导出 PDF 里标题加粗、表注是小一号的灰字。像普通文字一样改；再点一下「表标题」「表注」就连同那一行删掉。只管顶格的表格（列表、引用、callout 里的不管）。那一行被删掉或换成别的段落时，那段字不会被当成标题、表注，去掉时也不会删它。",
+  "en": "### Added\n- Table titles and notes (user feedback). In the table menu, next to **Header rows**, click **Title** to put a line above the table (with an empty line in between) or **Note** to put one right below it; type over the selected placeholder. Both are plain lines in your note, so they still show without the plugin or in other apps. The title is shown in bold and the note in smaller, muted text in Live Preview, reading view and PDF export. Edit them like any text; click **Title** / **Note** again to delete that line. Only tables at the top level of a note (not in lists, quotes or callouts). If the line is deleted or replaced by other text, that text is never treated as a title or note, and removing never deletes it."
+ },
+ {
   "version": "0.40.0",
   "date": "2026-12-06",
   "zh": "### 新增\n- callout 里的表格也由插件接管了（用户反馈）。光标在 callout 外面时，callout 照常显示，里面的表格带着合并单元格、颜色和列宽；点进 callout 就能像别的表格一样编辑，在表格里操作时 callout 不会收起来。阅读模式和导出也会显示这些效果。表格可以紧跟在 callout 标题下面。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-03",
   "zh": "### 改进\n- 诊断记录不再看普通笔记了（用户反馈：测试别的插件时弹出「笔记一次少了三成以上」的提示，不知道怎么回事）。平时只看带 `mindmap: true` 的脑图笔记，带表格的普通笔记和其他笔记都不读也不记，别的插件大改一篇笔记时不会再弹提示。改格子时记下的写回事件不变。打开「详细诊断」时才看所有打开着的笔记，这一项排查问题时按开发者的要求打开，7 天后自动关。\n- 笔记出异常时的提示里多了一句「如果是你自己或别的插件改的，可以忽略」，还有两个按钮：「不再提示」，以后只在本机保存副本、不再弹出，设置的「诊断」里新增的「笔记出异常时弹出提示」可以重新打开；「诊断设置」，直接打开设置里的诊断那几行。",
   "en": "### Changed\n- Diagnostics no longer watch ordinary notes (user feedback: a \"lost over 30% at once\" notice popped up while testing another plugin). By default only mind map notes with `mindmap: true` are watched; notes with tables and other notes are not read or recorded, so another plugin rewriting a note no longer shows a notice. Cell write-backs are still logged as before. Every open note is watched only while **Detailed diagnostics** is on, which you turn on when the developer asks; it turns itself off after 7 days.\n- The notice shown when a note goes wrong now says you can ignore it if you or another plugin made the change, and has two more buttons: **Don't show again** keeps saving copies on this computer without showing the notice (turn it back on with the new **Show a notice when a note goes wrong** setting under Diagnostics), and **Diagnostics settings** opens the diagnostics settings directly."
- },
- {
-  "version": "0.34.1",
-  "date": "2026-12-03",
-  "zh": "### 修复\n- 有多行格子、比窗口还高的表格，点勾选或改完格子后，画面会一下跳到笔记底部（群友反馈）。格子里换行多的时候容易遇到，表格在笔记最后、下面显示反向链接时最明显。现在画面停在原处。",
-  "en": "### Fixed\n- In a table taller than the window with multi-line cells, ticking a checkbox or finishing a cell edit could make the view jump to the bottom of the note (user feedback). It showed most when the table sits at the end of the note with backlinks shown below it. The view now stays where it is."
  }
 ];

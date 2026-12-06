@@ -12,7 +12,8 @@ import { Component, editorInfoField, editorLivePreviewField } from "obsidian";
 import { blankLine, blockTable, findTables, linePrefix, type TableBlock, writeBlock } from "../core/find";
 import { diffText } from "../core/diff";
 import { canIndent, indentTable } from "../core/indent";
-import { parseTable, type Table } from "../core/table";
+import { canCaption, capHash, captionLines, type CapKind, setCaption } from "../core/caption";
+import { metaLine, parseTable, type Table } from "../core/table";
 import { clearSearchMark, sameTable, TableEditor } from "../editor/editor";
 import type { TableHostFactory } from "./host";
 import { diagRef } from "./diag-ref";
@@ -135,6 +136,13 @@ class TableWidget extends WidgetType {
         const at = blockAt(view, wrap);
         return !!at && canIndent(docLines(view.state.doc), at.block, dir);
       },
+      captions: () => {
+        const at = blockAt(view, wrap);
+        if (!at || !canCaption(at.block)) return null;
+        const c = captionLines(docLines(view.state.doc), at.block);
+        return { title: c.title !== null, note: c.note !== null };
+      },
+      setCaption: (kind, on, text) => captionAt(view, wrap, kind, on, text),
     }));
     this.factory.style(editor.root);
     (wrap as HTMLElement & { ggtCleanup?: () => void }).ggtCleanup = this.factory.attach(editor);
@@ -412,6 +420,69 @@ function indentAt(view: EditorView, dom: HTMLElement, dir: 1 | -1): void {
   noteTableWrite(view, dir > 0 ? "indent" : "outdent", changes.length);
 }
 
+/** 加上 / 去掉表标题、表注（core/caption.ts）：加的时候选中占位文字，直接打字换掉；走编辑器事务，⌘Z 能撤回 */
+function captionAt(view: EditorView, dom: HTMLElement, kind: CapKind, on: boolean, text: string): void {
+  const at = blockAt(view, dom);
+  if (!at) return;
+  const doc = view.state.doc;
+  const next = setCaption(docLines(doc), at.block, kind, on, text);
+  if (!next) return;
+  const newText = next.lines.join("\n");
+  const changes = diffText(doc.toString(), newText);
+  let selection: { anchor: number; head?: number } | undefined;
+  if (next.select !== null) {
+    let off = 0;
+    for (let i = 0; i < next.select; i++) off += next.lines[i].length + 1;
+    selection = { anchor: off, head: off + next.lines[next.select].length };
+  } else cursorBesideTable(view, at);
+  writeDoc(view, { changes, selection, scrollIntoView: !!selection, userEvent: "input.table" });
+  noteTableWrite(view, `caption-${kind}-${on ? "on" : "off"}`, changes.length);
+  if (selection) view.focus();
+}
+
+/**
+ * 在编辑器里改表标题、表注那一行字：同一次改动里把注释里的指纹跟着改（不然改了字就不算标题了）。
+ * 只管改动落在那一行里面、改完还是一行的；我们自己写表格（input.table）、注释行本身也被改了（撤销重做）时不管
+ */
+function syncCaptions(tr: Transaction): TransactionSpec | readonly TransactionSpec[] {
+  if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("delete.table")) return tr;
+  const old = tr.startState.doc;
+  const lines = docLines(old);
+  const touches = (from: number, to: number) => {
+    let hit = false;
+    tr.changes.iterChangedRanges((fa, ta) => {
+      if (fa <= to && ta >= from) hit = true;
+    });
+    return hit;
+  };
+  const extra: { from: number; to: number; insert: string }[] = [];
+  for (const b of findTables(lines)) {
+    if (!b.meta || b.metaLine === null || (b.meta.title === undefined && b.meta.note === undefined)) continue;
+    const cap = captionLines(lines, b);
+    const meta = { ...b.meta };
+    let changed = false;
+    for (const kind of ["title", "note"] as const) {
+      const at = cap[kind];
+      if (at === null) continue;
+      const l = old.line(at + 1);
+      if (!touches(l.from, l.to)) continue;
+      const nl = tr.newDoc.lineAt(tr.changes.mapPos(l.from, -1));
+      // 拆成了几行（在中间按了回车）、和别的行连在一起：不跟（不再算标题）
+      if (tr.newDoc.lineAt(tr.changes.mapPos(l.to, 1)).number !== nl.number) continue;
+      const h = capHash(nl.text);
+      if (h !== meta[kind]) {
+        meta[kind] = h;
+        changed = true;
+      }
+    }
+    if (!changed) continue;
+    const ml = old.line(b.metaLine + 1);
+    if (touches(ml.from, ml.to)) continue;
+    extra.push({ from: tr.changes.mapPos(ml.from, 1), to: tr.changes.mapPos(ml.to, -1), insert: metaLine(meta) });
+  }
+  return extra.length ? [tr, { changes: extra, sequential: true }] : tr;
+}
+
 /** 表格旁边的空行；引用里的表格，只有 > 的行也算 */
 function emptyBeside(block: TableBlock, line: string): boolean {
   return block.quote ? blankLine(line) && line.includes(">") : line.trim() === "";
@@ -477,11 +548,15 @@ function build(state: EditorState, factory: TableHostFactory, prev?: DecorationS
       }
       return undefined;
     });
+    // 表标题、表注那一行加样式（字还是普通的字，照常编辑）
+    const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null };
+    if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, Decoration.line({ class: "ggt-cap-title" }));
     builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)![0]), b.quote, lastHeight, !!b.callout) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, Decoration.replace({ block: true }));
     }
+    if (cap.note !== null) builder.add(doc.line(cap.note + 1).from, doc.line(cap.note + 1).from, Decoration.line({ class: "ggt-cap-note" }));
   }
   return builder.finish();
 }
@@ -721,7 +796,8 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
       }
     });
   });
-  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener];
+  const captionSync = EditorState.transactionFilter.of((tr) => (factory.enabled() ? syncCaptions(tr) : tr));
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync];
 }
 
 /** 文档里 [from, to] 这几行当成一张表解析，连同每行前面的缩进和 >（解析不了返回 null） */
