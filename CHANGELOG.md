@@ -4,6 +4,18 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-07
+
+### Added
+- Table notes can span several lines (user feedback). The note is now the whole paragraph right below the table, so instead of typing `<br>` you can press Enter at the end of the note and keep writing; an empty line starts ordinary text again. Removing the note removes all of its lines. Older notes with text right below them keep treating only the first line as the note.
+
+### Changed
+- With **Center tables** on, the table title and note line up with the table's left and right borders instead of the page edge, and long notes wrap at the table's right border (user feedback). This works in Live Preview and reading view, and follows the table when you resize columns or the window.
+
+### Fixed
+- After changing column widths or label colors in Live Preview, reading view kept showing the old widths and colors until the note was reopened, so labels could be cut off ([#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)).
+- Spaces at the start of a line inside a cell (after a line break) were dropped when the cell was displayed; they now show as typed (user feedback). List items, quotes and code keep their usual indentation.
+
 ## [0.42.0] - 2026-12-07
 
 ### Added
@@ -645,7 +657,8 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 ### Added
 - First version: Markdown tables in Live Preview and Reading view become Notion-style tables. Click a cell to edit, Enter / Tab to move, add rows and columns, row and column handles plus a right-click menu, drag to resize columns, seven cell backgrounds, three styles and two row spacings; on mobile, tap to edit and long-press for the menu. Select a range to color, align or clear it at once; copy and paste with Excel, Feishu and the web; merge cells; drag row and column handles to reorder; sticky headers on long tables and scroll hints on wide ones. Fill handle; a per-table corner menu (style, three-line style, header column, align all, distribute or fit widths); sort by column; duplicate rows and columns and insert many at once; checkboxes; text colors; total rows; status columns; formatting keys plus [[ link and # tag completion while editing; Insert table and Convert text to table commands. Styled HTML copy. Coexists with Advanced Tables formulas and block ids. Files stay plain Markdown tables, with widths, colors, merges and more in one comment below the table.
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.43.0...HEAD
+[0.43.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...0.43.0
 [0.42.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.41.0...0.42.0
 [0.41.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.40.0...0.41.0
 [0.40.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.1...0.40.0

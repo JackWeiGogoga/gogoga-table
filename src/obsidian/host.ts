@@ -11,6 +11,7 @@ import { dailyNote } from "./daily";
 import { confirmBox, makeSecretBox, type SecretSettings } from "./secret";
 import type { SecretBox } from "../core/secret-box";
 import { cleanPresets, type OptionPreset } from "../core/options";
+import { watchTable } from "./cap-align";
 
 export interface TableSettings extends SecretSettings {
   /** 接管 Markdown 表格（关掉就完全是 Obsidian 原生表格） */
@@ -504,7 +505,11 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       root.toggleClass("is-head-plain", !settings().headBold);
       // 居中要排的是装表格的那层（实时预览的 .ggt-lp、阅读视图的 .ggt-reading），表格自己的外框跟着表格宽度走、贴左放
       const holder = root.parentElement;
-      if (holder?.matches(".ggt-lp, .ggt-reading")) holder.toggleClass("ggt-center-host", settings().center);
+      if (holder?.matches(".ggt-lp, .ggt-reading")) {
+        holder.toggleClass("ggt-center-host", settings().center);
+        // 居中时表标题、表注跟着表格边框走（cap-align.ts）
+        watchTable(holder);
+      }
       if (holder?.matches(".ggt-lp")) holder.toggleClass("ggt-hide-blank-above", settings().hideBlankAbove);
       const pad = settings().cellPadX;
       if (pad !== 10 && [4, 6, 8].includes(pad)) root.style.setProperty("--ggt-pad-user", `${pad}px`);

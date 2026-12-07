@@ -4,6 +4,18 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-07
+
+### 新增
+- 表注可以写多行（用户反馈）：表格下面紧挨着的一整段都算表注，不用再手写 `<br>`，在表注末尾回车接着写就行；空一行再写就是普通正文。去掉表注时整段一起删。老笔记里表注下面紧贴着别的字的，照旧只把第一行当表注。
+
+### 变更
+- 开了「表格居中」时，表标题、表注跟着表格的左右边框对齐，不再贴着页面左边；长的表注在表格右边框处换行（用户反馈）。实时预览、阅读视图都一样，拖列宽、改窗口宽度后也跟着变。
+
+### 修复
+- 在实时预览里改了列宽、标签颜色后，阅读视图还显示改之前的列宽和颜色（标签会被截掉），要重新打开笔记才对（[#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)）。
+- 格子里换行后在行首打的空格，显示时被吞掉了；现在照原样显示（用户反馈）。列表、引用、代码里的缩进不受影响。
+
 ## [0.42.0] - 2026-12-07
 
 ### 新增
@@ -645,7 +657,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.43.0...HEAD
+[0.43.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...0.43.0
 [0.42.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.41.0...0.42.0
 [0.41.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.40.0...0.41.0
 [0.40.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.1...0.40.0

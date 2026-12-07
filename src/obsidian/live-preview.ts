@@ -12,7 +12,8 @@ import { Component, editorInfoField, editorLivePreviewField } from "obsidian";
 import { blankLine, blockTable, findTables, linePrefix, type TableBlock, writeBlock } from "../core/find";
 import { diffText } from "../core/diff";
 import { canIndent, indentTable } from "../core/indent";
-import { canCaption, capHash, captionLines, type CapKind, setCaption } from "../core/caption";
+import { capInsetField, queueAlign } from "./cap-align";
+import { canCaption, capHash, capHashLines, captionLines, type CapKind, setCaption } from "../core/caption";
 import { metaLine, parseTable, type Table } from "../core/table";
 import { clearSearchMark, sameTable, TableEditor } from "../editor/editor";
 import type { TableHostFactory } from "./host";
@@ -442,7 +443,7 @@ function captionAt(view: EditorView, dom: HTMLElement, kind: CapKind, on: boolea
 
 /**
  * 在编辑器里改表标题、表注那一行字：同一次改动里把注释里的指纹跟着改（不然改了字就不算标题了）。
- * 只管改动落在那一行里面、改完还是一行的；我们自己写表格（input.table）、注释行本身也被改了（撤销重做）时不管
+ * 标题只管改动落在那一行里面、改完还是一行的；表注是一段，回车接着写也跟着改；我们自己写表格（input.table）、注释行本身也被改了（撤销重做）时不管
  */
 function syncCaptions(tr: Transaction): TransactionSpec | readonly TransactionSpec[] {
   if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("delete.table")) return tr;
@@ -465,11 +466,30 @@ function syncCaptions(tr: Transaction): TransactionSpec | readonly TransactionSp
       const at = cap[kind];
       if (at === null) continue;
       const l = old.line(at + 1);
-      if (!touches(l.from, l.to)) continue;
+      // 表注连着它下面紧挨的那一行空行一起看：回车后在新的一行打字，Markdown 里还是同一段
+      let lTo = l.to;
+      if (kind === "note") {
+        lTo = old.line(cap.noteEnd! + 1).to;
+        if (cap.noteEnd! + 2 <= old.lines && old.line(cap.noteEnd! + 2).text.trim() === "") lTo = old.line(cap.noteEnd! + 2).to;
+      }
+      if (!touches(l.from, lTo)) continue;
       const nl = tr.newDoc.lineAt(tr.changes.mapPos(l.from, -1));
-      // 拆成了几行（在中间按了回车）、和别的行连在一起：不跟（不再算标题）
-      if (tr.newDoc.lineAt(tr.changes.mapPos(l.to, 1)).number !== nl.number) continue;
-      const h = capHash(nl.text);
+      const last = tr.newDoc.lineAt(tr.changes.mapPos(lTo, 1)).number;
+      let h: string;
+      if (kind === "title") {
+        // 标题拆成了几行（在中间按了回车）、和别的行连在一起：不跟（不再算标题）
+        if (last !== nl.number) continue;
+        h = capHash(nl.text);
+      } else {
+        // 表注是一段，可以好几行（B 站 ZhangLe）：在表注里回车接着写还是表注；回车出一个空行，后面的就是新的一段了
+        const ls = [nl.text];
+        for (let n = nl.number + 1; n <= last; n++) {
+          const t = tr.newDoc.line(n).text;
+          if (t.trim() === "") break;
+          ls.push(t);
+        }
+        h = capHashLines(ls);
+      }
       if (h !== meta[kind]) {
         meta[kind] = h;
         changed = true;
@@ -549,14 +569,14 @@ function build(state: EditorState, factory: TableHostFactory, prev?: DecorationS
       return undefined;
     });
     // 表标题、表注那一行加样式（字还是普通的字，照常编辑）
-    const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null };
+    const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null, noteEnd: null };
     if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, Decoration.line({ class: "ggt-cap-title" }));
     builder.add(from, to, Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)![0]), b.quote, lastHeight, !!b.callout) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, Decoration.replace({ block: true }));
     }
-    if (cap.note !== null) builder.add(doc.line(cap.note + 1).from, doc.line(cap.note + 1).from, Decoration.line({ class: "ggt-cap-note" }));
+    if (cap.note !== null) for (let n = cap.note; n <= cap.noteEnd!; n++) builder.add(doc.line(n + 1).from, doc.line(n + 1).from, Decoration.line({ class: "ggt-cap-note" }));
   }
   return builder.finish();
 }
@@ -797,7 +817,11 @@ export function livePreviewTables(factory: TableHostFactory): Extension {
     });
   });
   const captionSync = EditorState.transactionFilter.of((tr) => (factory.enabled() ? syncCaptions(tr) : tr));
-  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync];
+  // 居中时表标题、表注跟着表格边框走（cap-align.ts）：改了字、换了行、滚出新的一屏，那几行可能换了，重新量
+  const capAlign = EditorView.updateListener.of((u) => {
+    if (factory.enabled() && (u.docChanged || u.geometryChanged || u.viewportChanged)) queueAlign(u.view.contentDOM);
+  });
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync, capInsetField, capAlign];
 }
 
 /** 文档里 [from, to] 这几行当成一张表解析，连同每行前面的缩进和 >（解析不了返回 null） */

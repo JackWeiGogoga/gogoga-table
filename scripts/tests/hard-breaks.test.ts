@@ -1,7 +1,7 @@
 /** 格子里的换行渲染前变成强制换行：开着 Obsidian 的「严格换行」也分行 */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hardBreaks, keepBlankLines } from "../../src/editor/editor";
+import { hardBreaks, keepBlankLines, keepLeadSpaces } from "../../src/editor/editor";
 
 test("每行行尾加两个空格，最后一行不加", () => {
   assert.equal(hardBreaks("一\n二\n三"), "一  \n二  \n三");
@@ -51,4 +51,18 @@ test("列表里空一行接着写下一项或缩进的续行：还在列表里�
   assert.equal(keepBlankLines("- 甲\n\n  续"), "- 甲\n&nbsp;\n  续");
   // 列表断开以后的普通段落再空行：不再加
   assert.equal(keepBlankLines("- 甲\n\n正文\n\n后文"), "- 甲\n\n&nbsp;\n正文\n&nbsp;\n后文");
+});
+
+test("换行后行首的空格换成不换行空格（渲染出来还在）", () => {
+  assert.equal(keepLeadSpaces("一\n  二\n\t三"), "一\n&#8203;&nbsp;&nbsp;二\n&#8203;&nbsp;&nbsp;&nbsp;&nbsp;三");
+  assert.equal(keepLeadSpaces("  只有一行"), "  只有一行");
+  assert.equal(keepLeadSpaces("一\n   \n二"), "一\n   \n二");
+});
+
+test("列表的子项、续行和代码块里的缩进不动", () => {
+  assert.equal(keepLeadSpaces("- 一\n  - 子项\n  续行"), "- 一\n  - 子项\n  续行");
+  assert.equal(keepLeadSpaces("- 一\n顶格续行\n  还是续行"), "- 一\n顶格续行\n  还是续行");
+  assert.equal(keepLeadSpaces("- 一\n\n段落\n  缩进"), "- 一\n\n段落\n&#8203;&nbsp;&nbsp;缩进");
+  assert.equal(keepLeadSpaces("前\n```\n  代码\n```\n  后"), "前\n```\n  代码\n```\n&#8203;&nbsp;&nbsp;后");
+  assert.equal(keepLeadSpaces("> 引用\n  续"), "> 引用\n  续");
 });

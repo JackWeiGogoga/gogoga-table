@@ -14,6 +14,7 @@ import { parseRef, type Table } from "../core/table";
 import { merges } from "../core/ops";
 import { canIndent, indentTable } from "../core/indent";
 import { canCaption, captionLines } from "../core/caption";
+import { queueAlignAttached } from "./cap-align";
 import { sameTable, TableEditor } from "../editor/editor";
 import type { TableHostFactory } from "./host";
 
@@ -135,6 +136,7 @@ function markCaption(el: HTMLElement, lines: string[], lineStart: number): void 
     const c = captionLines(lines, b);
     if (c.title === lineStart) el.addClass("ggt-cap-title");
     if (c.note === lineStart) el.addClass("ggt-cap-note");
+    if (c.title === lineStart || c.note === lineStart) queueAlignAttached(el);
   }
 }
 
@@ -145,12 +147,12 @@ function markExportCaption(root: HTMLElement, tableEl: HTMLElement, lines: strin
   if (c.title === null && c.note === null) return;
   let top: HTMLElement = tableEl;
   while (top.parentElement && top.parentElement !== root) top = top.parentElement;
-  const same = (e: Element | null, line: number) => !!e && squash(e.textContent ?? "") === plainText(lines[line]);
+  const same = (e: Element | null, line: number, end = line) => !!e && squash(e.textContent ?? "") === plainText(lines.slice(line, end + 1).join(""));
   if (c.title !== null && same(top.previousElementSibling, c.title)) top.previousElementSibling!.addClass("ggt-cap-title");
   if (c.note !== null) {
     let n = top.nextElementSibling;
     while (n && !n.textContent?.trim() && !n.querySelector("img, table")) n = n.nextElementSibling;
-    if (same(n, c.note)) n!.addClass("ggt-cap-note");
+    if (same(n, c.note, c.noteEnd!)) n!.addClass("ggt-cap-note");
   }
 }
 
@@ -504,6 +506,43 @@ function fitStoredWidths(root: HTMLElement, stored: (number | null)[]): void {
   applyFit(tableEl, cols, widths, total);
 }
 
+/** 阅读视图里接管了的表格：外层 → 编辑器。表格下面的注释那一段单独重画时，按它找上面那张表（refreshAbove） */
+const mounted = new WeakMap<HTMLElement, TableEditor>();
+
+/** 行列、对齐、每格原文都一样（不比注释里的设置） */
+const sameCells = (a: Table, b: Table) => JSON.stringify([a.cells, a.align]) === JSON.stringify([b.cells, b.align]);
+
+/**
+ * 表格和下面的注释在阅读视图里是两段。只改了注释（在实时预览里拖列宽、改状态颜色……）时表格那段文字没变，
+ * Obsidian 直接复用以前画好的那段，显示的还是旧设置：列宽、颜色对不上，状态标签被截掉（表格 #32）。
+ * 注释那段文字变了会重画、会调到这里：把紧挨在上面的那张表换成文件里现在的样子
+ */
+function refreshAbove(el: HTMLElement, lines: string[], lineStart: number, lineEnd: number): void {
+  const block = findTables(lines, { quotes: true }).find((b) => b.metaLine !== null && b.metaLine >= lineStart && b.metaLine <= lineEnd && b.start < lineStart);
+  const table = block && blockTable(lines, block);
+  if (!table) return;
+  const run = (tries: number) => {
+    // 后处理调到这里时这一段可能还没放进页面：等它挂上再往上找
+    if (!el.isConnected) {
+      if (tries > 0) window.requestAnimationFrame(() => run(tries - 1));
+      return;
+    }
+    for (let s = el.previousElementSibling; s; s = s.previousElementSibling) {
+      const holders = Array.from(s.querySelectorAll<HTMLElement>(".ggt-reading")).reverse();
+      for (const h of holders) {
+        const editor = mounted.get(h);
+        if (editor && sameCells(editor.getTable(), table)) {
+          editor.update(table);
+          return;
+        }
+      }
+      // 最近的那段表格不是这一张（文件在别处改过）：不动
+      if (holders.length || s.querySelector("table")) return;
+    }
+  };
+  run(10);
+}
+
 export function readingProcessor(app: App, factory: TableHostFactory) {
   return async (el: HTMLElement, ctx: MarkdownPostProcessorContext): Promise<void> => {
     if (!factory.enabled()) return;
@@ -527,7 +566,10 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
     const lines = text.split("\n");
     if (mayHaveCaption(text)) markCaption(el, lines, info.lineStart);
     const blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
-    if (!blocks.length) return;
+    if (!blocks.length) {
+      if (text.includes("gogoga-table")) refreshAbove(el, lines, info.lineStart, info.lineEnd);
+      return;
+    }
     // Obsidian 自己画成 <table> 的：顶格的，和列表里前面空一行的。按顺序和渲染出来的 <table> 对上；
     // 引用、callout 里的不算在里面（不然后面的全对错），引用里的另外按内容对
     const native = blocks.filter((b) => !b.quote && (!b.indent || lines[b.start - 1]?.trim() === ""));
@@ -634,6 +676,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
         },
       }));
       child.editor = editor;
+      mounted.set(holder, editor);
       factory.style(editor.root);
       child.register(factory.attach(editor));
     }

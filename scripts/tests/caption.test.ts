@@ -56,3 +56,26 @@ test("列表、引用里的表格不给加", () => {
   assert.ok(b && b.owner !== null);
   assert.equal(setCaption(lines, b, "title", true, "表标题"), null);
 });
+
+// B 站 ZhangLe 2026-12-07：表注能写多行（紧贴注释下面的一整段），指纹记整段
+test("多行表注：紧贴注释下面的一整段都算，noteEnd 是最后一行", () => {
+  const h = capHash("来源：财务\n单位：万元");
+  const lines = L(`${T}\n<!-- gogoga-table: {"note":"${h}"} -->\n来源：财务\n单位：万元\n\n正文`);
+  const c = captionLines(lines, first(lines));
+  assert.equal(c.note, 4);
+  assert.equal(c.noteEnd, 5);
+});
+
+test("老笔记：表注下面紧贴着别的字，指纹只对得上第一行：只算第一行", () => {
+  const lines = L(`${T}\n<!-- gogoga-table: {"note":"${capHash("来源：财务")}"} -->\n来源：财务\n紧贴的字`);
+  const c = captionLines(lines, first(lines));
+  assert.equal(c.note, 4);
+  assert.equal(c.noteEnd, 4);
+});
+
+test("去掉多行表注：整段一起删", () => {
+  const h = capHash("来源：财务\n单位：万元");
+  const lines = L(`${T}\n<!-- gogoga-table: {"note":"${h}"} -->\n来源：财务\n单位：万元\n\n正文`);
+  const r = setCaption(lines, first(lines), "note", false, "")!;
+  assert.deepEqual(r.lines, L(`${T}\n\n正文`));
+});
