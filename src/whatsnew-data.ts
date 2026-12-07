@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.42.0",
+  "date": "2026-12-07",
+  "zh": "### 新增\n- 设置「表头文字加粗」（默认开）：关掉后表头行和设成表头的第一列用常规字重，表头底色照旧；在表头里自己加了粗体的字还是粗的（用户反馈）。\n\n### 变更\n- 装了 gogoga Image 并开着它的「接管粘贴」时，在表格格子里粘贴的图片按 gogoga Image 的文件名模板、格式和文件夹保存，不再叫「Pasted image …」。需要 gogoga Image 0.10.0 及以上（用户反馈）。",
+  "en": "### Added\n- **Bold header text** setting (on by default). Turn it off for regular-weight text in header rows and in a first column set as a header; the header background stays, and text you made bold yourself stays bold (user feedback).\n\n### Changed\n- With gogoga Image installed and its paste handling on, images pasted into table cells are saved with gogoga Image's file name template, format and folder instead of \"Pasted image …\". Needs gogoga Image 0.10.0 or later (user feedback)."
+ },
+ {
   "version": "0.41.0",
   "date": "2026-12-07",
   "zh": "### 新增\n- 表标题和表注（用户反馈）。表格菜单「表头行数」后面点「表标题」在表格上面加一行（中间空一行），点「表注」在表格下面加一行，选中占位文字直接打字换掉。都是笔记里的普通一行字，关掉插件、用别的软件打开也看得到。实时预览、阅读视图和导出 PDF 里标题加粗、表注是小一号的灰字。像普通文字一样改；再点一下「表标题」「表注」就连同那一行删掉。只管顶格的表格（列表、引用、callout 里的不管）。那一行被删掉或换成别的段落时，那段字不会被当成标题、表注，去掉时也不会删它。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-04",
   "zh": "### 新增\n- 表格可以全屏查看了（#26）。鼠标移到表格上，右上角出现放大按钮，点开后笔记上面弹出一个几乎和窗口一样大的弹窗（手机上铺满屏幕），这张表在里面铺开，宽表格不用在笔记里横着滚；表格左上角菜单的第一项「全屏查看」也能打开。弹窗里照样能改，改动直接写回笔记；阅读视图里只读的表格也能全屏看，还是只读。按 Esc（正在编辑格子时先退出编辑）、点右上角 × 或点弹窗外面关闭。\n\n### 改进\n- 斑马纹和表格样式分开了，默认、极简线、三线表都能加斑马纹（#28）。以前斑马纹是样式里的一种，选了它就不能再用极简线、三线表。现在设置里「样式」下面多了一个「斑马纹」开关，表格左上角菜单的样式下面也有「斑马纹（隔行换色）」，单张表可以另外开关。以前选了斑马纹样式的表格和设置会自动换成「默认样式 + 斑马纹」，看起来和原来一样。\n\n### 修复\n- 笔记在别处被改过（同步、别的插件写入）之后，在表格下面的正文里按回车，偶尔会把表格改乱：格子里多出空格和 `<br>`，光标跳进表格。这是 Obsidian 自带的表格编辑器在后台开着、接走了回车，现在它一打开就会被关掉。",
   "en": "### Added\n- Tables can be viewed full screen (#26). Hover a table and click the expand button in its top-right corner to open it in a dialog nearly as large as the window (full screen on phones), so wide tables no longer need sideways scrolling in the note; **View full screen**, the first item in the table menu, does the same. You can still edit the table there and changes go straight back to the note; tables that are read-only in reading view can be viewed full screen too and stay read-only. Press Esc (it first leaves a cell you're editing), click × in the top-right corner or click outside the dialog to close.\n\n### Changed\n- Zebra stripes are no longer a style of their own, so Default, Minimal and Three-line tables can all have them (#28). Before, picking Zebra meant giving up Minimal or Three-line. Settings now have a **Zebra stripes** toggle under **Style**, and the table menu has **Zebra stripes** below the styles to turn them on or off for a single table. Tables and settings that used the Zebra style switch to Default plus zebra stripes automatically and look the same as before.\n\n### Fixed\n- After a note was changed elsewhere (sync or another plugin), pressing Enter in the text below a table could occasionally mangle the table, adding spaces and `<br>` to cells and moving the cursor into it. Obsidian's built-in table cell editor was left open in the background and took the Enter; it is now closed as soon as it opens."
- },
- {
-  "version": "0.34.2",
-  "date": "2026-12-03",
-  "zh": "### 改进\n- 诊断记录不再看普通笔记了（用户反馈：测试别的插件时弹出「笔记一次少了三成以上」的提示，不知道怎么回事）。平时只看带 `mindmap: true` 的脑图笔记，带表格的普通笔记和其他笔记都不读也不记，别的插件大改一篇笔记时不会再弹提示。改格子时记下的写回事件不变。打开「详细诊断」时才看所有打开着的笔记，这一项排查问题时按开发者的要求打开，7 天后自动关。\n- 笔记出异常时的提示里多了一句「如果是你自己或别的插件改的，可以忽略」，还有两个按钮：「不再提示」，以后只在本机保存副本、不再弹出，设置的「诊断」里新增的「笔记出异常时弹出提示」可以重新打开；「诊断设置」，直接打开设置里的诊断那几行。",
-  "en": "### Changed\n- Diagnostics no longer watch ordinary notes (user feedback: a \"lost over 30% at once\" notice popped up while testing another plugin). By default only mind map notes with `mindmap: true` are watched; notes with tables and other notes are not read or recorded, so another plugin rewriting a note no longer shows a notice. Cell write-backs are still logged as before. Every open note is watched only while **Detailed diagnostics** is on, which you turn on when the developer asks; it turns itself off after 7 days.\n- The notice shown when a note goes wrong now says you can ignore it if you or another plugin made the change, and has two more buttons: **Don't show again** keeps saving copies on this computer without showing the notice (turn it back on with the new **Show a notice when a note goes wrong** setting under Diagnostics), and **Diagnostics settings** opens the diagnostics settings directly."
  }
 ];

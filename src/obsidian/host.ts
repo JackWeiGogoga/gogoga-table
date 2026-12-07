@@ -39,6 +39,8 @@ export interface TableSettings extends SecretSettings {
   center: boolean;
   /** 实时预览里藏起表格上面那个空行（Markdown 规定表格前要空一行） */
   hideBlankAbove: boolean;
+  /** 表头文字加粗（默认开）：关掉表头行、表头列用常规字重（B 站 SunTinG_） */
+  headBold: boolean;
   /** 表格样式优先于主题（默认开）：主题给 table / th / td 写了 !important 的边框、底色、文字颜色也压过去 */
   strictStyle: boolean;
   /** 格子左右内边距（像素，默认 10）：嫌格子两边空得多可以调小（#14）；「紧凑」行距时最多 8 */
@@ -77,6 +79,7 @@ export const DEFAULT_SETTINGS: TableSettings = {
   center: false,
   hideBlankAbove: false,
   strictStyle: true,
+  headBold: true,
   cellPadX: 10,
   fontSize: 1,
   align: "left",
@@ -418,6 +421,10 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
         },
         // 粘贴的图片按 Obsidian 的附件设置存，名字和 Obsidian 自己粘贴的一样
         saveImage: async (file) => {
+          // 装了 gogoga Image 并开着「接管粘贴」：按它的命名模板、格式、文件夹存（B 站反馈：粘到表格里的图没改名）
+          const image = (app as unknown as { plugins?: { plugins?: Record<string, { api?: { savePasted?: (f: File, p: string) => Promise<string | null> } }> } }).plugins?.plugins?.["gogoga-image"];
+          const viaImage = await image?.api?.savePasted?.(file, sourcePath).catch(() => null);
+          if (viaImage) return viaImage;
           try {
             const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
             const name = file.name && file.name !== "image.png" ? file.name : `Pasted image ${stamp()}.${ext}`;
@@ -494,6 +501,7 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       root.dataset.defFull = settings().fullWidth ? "1" : "";
       root.dataset.defFit = settings().fitCols ? "1" : "";
       root.dataset.defStrict = settings().strictStyle ? "1" : "";
+      root.toggleClass("is-head-plain", !settings().headBold);
       // 居中要排的是装表格的那层（实时预览的 .ggt-lp、阅读视图的 .ggt-reading），表格自己的外框跟着表格宽度走、贴左放
       const holder = root.parentElement;
       if (holder?.matches(".ggt-lp, .ggt-reading")) holder.toggleClass("ggt-center-host", settings().center);

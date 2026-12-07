@@ -288,6 +288,14 @@ function settingSpecs(hasKeychain: boolean): SettingSpec[] {
       options: zh ? { left: "左对齐", center: "居中", right: "右对齐" } : { left: "Left", center: "Center", right: "Right" },
     },
     {
+      key: "headBold",
+      name: zh ? "表头文字加粗" : "Bold header text",
+      desc: zh
+        ? "表头行（和设成表头的第一列）的文字加粗。关掉就是常规字重，表头底色照旧；在表头里自己加了 **粗体** 的字还是粗的。只改显示，不往笔记里写东西。"
+        : "Header rows (and a first column set as a header) use bold text. Turn off for regular weight; the header background stays, and text you made **bold** yourself stays bold. Display only — nothing is written to your notes.",
+      type: "toggle",
+    },
+    {
       key: "fullWidth",
       name: zh ? "表格默认撑满页面宽度" : "Tables fill the page width",
       desc: zh

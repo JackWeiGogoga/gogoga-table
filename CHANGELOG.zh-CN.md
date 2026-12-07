@@ -4,6 +4,14 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-07
+
+### 新增
+- 设置「表头文字加粗」（默认开）：关掉后表头行和设成表头的第一列用常规字重，表头底色照旧；在表头里自己加了粗体的字还是粗的（用户反馈）。
+
+### 变更
+- 装了 gogoga Image 并开着它的「接管粘贴」时，在表格格子里粘贴的图片按 gogoga Image 的文件名模板、格式和文件夹保存，不再叫「Pasted image …」。需要 gogoga Image 0.10.0 及以上（用户反馈）。
+
 ## [0.41.0] - 2026-12-07
 
 ### 新增
@@ -637,7 +645,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.41.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...HEAD
+[0.42.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.41.0...0.42.0
 [0.41.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.40.0...0.41.0
 [0.40.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.1...0.40.0
 [0.39.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.39.0...0.39.1

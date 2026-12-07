@@ -987,6 +987,9 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt.is-strict .ggt-table .ggt-cell { padding: 0 !important; border-top: 0 !important; border-left: 0 !important; border-right: 1px solid var(--ggt-line) !important; border-bottom: 1px solid var(--ggt-line) !important; text-shadow: none !important; }
 .ggt.is-strict .ggt-table .ggt-cell[data-c="0"] { border-left: 1px solid var(--ggt-line) !important; }
 .ggt.is-strict .ggt-table thead .ggt-cell { border-top: 1px solid var(--ggt-line) !important; font-weight: var(--font-semibold, 600) !important; }
+/* 设置「表头文字加粗」关掉：表头行、表头列用常规字重（底色照旧；格子里自己写的 **粗体** 是 strong，不受影响） */
+.ggt.is-head-plain .ggt-table thead .ggt-cell, .ggt.is-head-plain .ggt-cell.is-head-col { font-weight: inherit; }
+.ggt.is-strict.is-head-plain .ggt-table thead .ggt-cell { font-weight: inherit !important; }
 .ggt.is-strict .ggt-table .ggt-cell:not([data-fg]) { color: var(--text-normal) !important; }
 .ggt.is-strict .ggt-table .ggt-cell.is-total-row { border-top: 1.5px solid var(--ggt-line-strong, var(--text-faint)) !important; }
 .ggt.is-strict .ggt-table thead .ggt-cell:not([data-bg]) { background-color: var(--ggt-head-bg) !important; background-image: none !important; }
