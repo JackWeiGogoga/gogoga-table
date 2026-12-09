@@ -4,6 +4,13 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- Stats for selected cells (Xiaohongshu feedback): select a few cells — for example rows 1–4 of a column, then rows 4–7 — and a small bar under the table shows their sum, average, count, minimum and maximum. Click a number to copy it. It only displays the numbers and never changes the note; the total row is still the way to keep a whole-column total in the table. When the table is taller than the screen, the bar stays at the bottom edge of the view.
+- Freeze several columns (Bilibili feedback): "Freeze up to this column" in a column's menu keeps that column and every column to its left in place when you scroll sideways; "Unfreeze columns" turns it off. It no longer needs "First column as header". Merged cells that reach past the frozen columns scroll as usual, and the last column can't be frozen so something is left to scroll.
+- Row height (Bilibili feedback): move the mouse onto the bottom border of a row and drag it. Text that doesn't fit is hidden, and the whole cell shows again while you edit it. Double-click the border, or use "Auto row height" in the row menu, to go back to automatic height. With whole rows selected, dragging one of them sets the height of all of them.
+- "Truncate long text (…)" in a column's menu shows each cell of that column on one line and ends long text with "…" instead of wrapping. Editing a cell still shows all of its text.
+- Frozen columns, row heights and truncation are stored in the comment below the table, so without the plugin it is still a plain Markdown table.
+
 ## [0.44.1] - 2026-12-09
 
 ### Fixed
