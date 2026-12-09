@@ -4,6 +4,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-10
+
 ### 新增
 - 选中格子显示统计（小红书用户反馈）：选中几格（比如某一列的第 1～4 行，再选第 4～7 行），表格下面出一条，显示这几格的求和、平均、计数、最小、最大，点数字就复制。只是显示，不改笔记；要把整列合计留在表格里，照旧用合计行。表格比屏幕还长时，这条贴在可视区底边。
 - 冻结多列（B 站用户反馈）：列菜单里「冻结到这一列」，左右滚动时这一列和它左边的列都固定不动；「取消冻结列」去掉。不用再先开「第一列作为标题列」。跨出冻结范围的合并格照常滚动；最后一列不能冻结，要留一列能滚。
@@ -680,7 +682,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.45.0...HEAD
+[0.45.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.1...0.45.0
 [0.44.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.0...0.44.1
 [0.44.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.43.0...0.44.0
 [0.43.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...0.43.0

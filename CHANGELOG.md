@@ -4,6 +4,8 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-10
+
 ### Added
 - Stats for selected cells (Xiaohongshu feedback): select a few cells — for example rows 1–4 of a column, then rows 4–7 — and a small bar under the table shows their sum, average, count, minimum and maximum. Click a number to copy it. It only displays the numbers and never changes the note; the total row is still the way to keep a whole-column total in the table. When the table is taller than the screen, the bar stays at the bottom edge of the view.
 - Freeze several columns (Bilibili feedback): "Freeze up to this column" in a column's menu keeps that column and every column to its left in place when you scroll sideways; "Unfreeze columns" turns it off. It no longer needs "First column as header". Merged cells that reach past the frozen columns scroll as usual, and the last column can't be frozen so something is left to scroll.
@@ -680,7 +682,8 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 ### Added
 - First version: Markdown tables in Live Preview and Reading view become Notion-style tables. Click a cell to edit, Enter / Tab to move, add rows and columns, row and column handles plus a right-click menu, drag to resize columns, seven cell backgrounds, three styles and two row spacings; on mobile, tap to edit and long-press for the menu. Select a range to color, align or clear it at once; copy and paste with Excel, Feishu and the web; merge cells; drag row and column handles to reorder; sticky headers on long tables and scroll hints on wide ones. Fill handle; a per-table corner menu (style, three-line style, header column, align all, distribute or fit widths); sort by column; duplicate rows and columns and insert many at once; checkboxes; text colors; total rows; status columns; formatting keys plus [[ link and # tag completion while editing; Insert table and Convert text to table commands. Styled HTML copy. Coexists with Advanced Tables formulas and block ids. Files stay plain Markdown tables, with widths, colors, merges and more in one comment below the table.
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.45.0...HEAD
+[0.45.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.1...0.45.0
 [0.44.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.0...0.44.1
 [0.44.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.43.0...0.44.0
 [0.43.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...0.43.0
