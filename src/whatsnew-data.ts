@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.44.0",
+  "date": "2026-12-09",
+  "zh": "### 新增\n- 卡片视图（[#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)）：表格的每一行画成一张卡片，列很多、很长的表格方便快速浏览。整表菜单顶上那排图标里点「卡片视图」进入，卡片右上角的按钮可以搜索、改卡片设置、切回表格。\n  - 第一列当标题，后面默认显示 3 列，空的不显示；在「卡片设置」里勾选要显示的列。图片列自动当封面，也可以换一列或者不要封面。\n  - 卡片按面板宽度自动排，一行几张随宽度变；卡片最小宽度可以选 180、240、320，也可以自己填。\n  - 有上下合并格子的列（比如按组合并的第一列）不在卡片里显示；合计行不出卡片。\n  - 卡片只能看，要改的话切回表格。阅读视图、导出 PDF 里也显示成卡片；在阅读视图里切到表格只影响当前页面，不改笔记。\n  - 设置存在表格下面那行注释里（`\"view\":\"card\"`），没装插件时还是普通表格。",
+  "en": "### Added\n- Card view ([#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)): each row of the table becomes a card, so long tables with many columns are easier to skim. Turn it on with \"Card view\" in the row of icons at the top of the table menu; the buttons at the top right of the cards let you search, change card settings and switch back to the table.\n  - The first column is the card title, followed by the next 3 columns by default; empty values are left out. Pick the columns to show under \"Card settings\". An image column becomes the cover automatically, and you can choose another column or no cover.\n  - Cards fill the width of the pane, and the number per row follows the width. The minimum card width can be 180, 240 or 320 px, or any value you enter.\n  - Columns with vertically merged cells (such as a first column merged into groups) are left off the cards, and so is the total row.\n  - Cards are read-only; switch back to the table to edit. Reading view and PDF export show cards too. Switching to the table in reading view only affects that view and leaves the note unchanged.\n  - The setting is stored in the comment below the table (`\"view\":\"card\"`), so without the plugin the table looks like a normal table."
+ },
+ {
   "version": "0.43.0",
   "date": "2026-12-07",
   "zh": "### 新增\n- 表注可以写多行（用户反馈）：表格下面紧挨着的一整段都算表注，不用再手写 `<br>`，在表注末尾回车接着写就行；空一行再写就是普通正文。去掉表注时整段一起删。老笔记里表注下面紧贴着别的字的，照旧只把第一行当表注。\n\n### 变更\n- 开了「表格居中」时，表标题、表注跟着表格的左右边框对齐，不再贴着页面左边；长的表注在表格右边框处换行（用户反馈）。实时预览、阅读视图都一样，拖列宽、改窗口宽度后也跟着变。\n\n### 修复\n- 在实时预览里改了列宽、标签颜色后，阅读视图还显示改之前的列宽和颜色（标签会被截掉），要重新打开笔记才对（[#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)）。\n- 格子里换行后在行首打的空格，显示时被吞掉了；现在照原样显示（用户反馈）。列表、引用、代码里的缩进不受影响。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-04",
   "zh": "### 改进\n- 格子里的脚注，鼠标停在上面弹出的内容现在是渲染好的（#27）：加粗、链接、HTML 标签都正常显示，脚注定义里缩进的续行也一起显示，样子和 Obsidian 自己的悬停预览一样。以前显示的是原文提示条，只有定义的第一行。\n\n### 修复\n- 改了脚注的内容（脚注定义或行内脚注）后切到阅读视图，格子里的脚注悬停看到的还是旧内容，要重新打开笔记才更新（#27）。现在悬停时总是取最新的内容。\n- 阅读视图底下脚注列表里的 ↩ 跳不回表格里的脚注（#27）。现在点 ↩ 会滚到表格里对应的上标，并闪一下。",
   "en": "### Changed\n- Hovering a footnote in a cell now shows its content rendered (#27): bold, links and HTML show properly, indented continuation lines of the definition are included, and it looks like Obsidian's own hover preview. It used to be a plain-text tooltip with only the first line of the definition.\n\n### Fixed\n- After editing a footnote's content (its definition or an inline footnote), switching to reading view still showed the old content when hovering the footnote in a cell until the note was reopened (#27). Hovering now always shows the current content.\n- The ↩ links in the footnote list at the bottom of reading view didn't jump back to footnotes in tables (#27). Clicking ↩ now scrolls to the matching superscript in the table and briefly highlights it."
- },
- {
-  "version": "0.36.0",
-  "date": "2026-12-04",
-  "zh": "### 新增\n- 列宽可以设成具体的数值了（群友反馈：想按电脑和手机的屏幕定一个合适的宽度）。列菜单里的「设置列宽…」弹出输入框，填像素数（40～2000），回车或点确定；选中一片跨几列时，右键菜单里的「设置列宽…」把这几列设成一样宽。\n\n### 修复\n- Minimal、Border 等主题下，表格宽度被限制在正文宽度里，拖宽的列被挤窄（群友反馈）。这些主题给笔记里所有表格都设了最大宽度，现在插件的表格不受它影响，和默认主题一样能比正文宽、左右滑动看。\n- 格子里列表后面空一行再写顶格的文字，显示时这段文字会缩进到列表最后一项里（群友反馈）。现在和编辑时一样顶格显示，中间的空行照样保留。",
-  "en": "### Added\n- Column widths can be set to an exact number (user feedback: to pick a width that suits both desktop and phone screens). **Set column width…** in the column menu opens a box where you enter pixels (40–2000) and press Enter or click OK; with a selection spanning several columns, **Set column width…** in the right-click menu gives them all the same width.\n\n### Fixed\n- With themes such as Minimal and Border, tables were held to the width of the text and widened columns got squeezed (user feedback). These themes cap the width of every table in a note; the plugin's tables are no longer affected and can be wider than the text with sideways scrolling, as with the default theme.\n- In a cell, text written flush left after a list and a blank line was shown indented into the last list item (user feedback). It now shows flush left as it does while editing, and the blank line is kept."
  }
 ];

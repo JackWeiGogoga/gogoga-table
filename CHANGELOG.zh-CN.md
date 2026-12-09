@@ -4,6 +4,16 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-09
+
+### 新增
+- 卡片视图（[#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)）：表格的每一行画成一张卡片，列很多、很长的表格方便快速浏览。整表菜单顶上那排图标里点「卡片视图」进入，卡片右上角的按钮可以搜索、改卡片设置、切回表格。
+  - 第一列当标题，后面默认显示 3 列，空的不显示；在「卡片设置」里勾选要显示的列。图片列自动当封面，也可以换一列或者不要封面。
+  - 卡片按面板宽度自动排，一行几张随宽度变；卡片最小宽度可以选 180、240、320，也可以自己填。
+  - 有上下合并格子的列（比如按组合并的第一列）不在卡片里显示；合计行不出卡片。
+  - 卡片只能看，要改的话切回表格。阅读视图、导出 PDF 里也显示成卡片；在阅读视图里切到表格只影响当前页面，不改笔记。
+  - 设置存在表格下面那行注释里（`"view":"card"`），没装插件时还是普通表格。
+
 ## [0.43.0] - 2026-12-07
 
 ### 新增
@@ -657,7 +667,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.43.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.0...HEAD
+[0.44.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.43.0...0.44.0
 [0.43.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.42.0...0.43.0
 [0.42.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.41.0...0.42.0
 [0.41.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.40.0...0.41.0

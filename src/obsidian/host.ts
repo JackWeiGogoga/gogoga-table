@@ -352,6 +352,8 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       // 悬停预览挂在这里（Obsidian 把弹出的预览记在 hoverPopover 上）
       const hoverParent: HoverParent = { hoverPopover: null };
       return {
+        // 卡片视图（#33）：笔记里的表格都认注释里的 view
+        cards: true,
         renderMarkdown: (el, md) => MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
         openFootnote: (n, id) => {
           hideFootnote();
