@@ -47,3 +47,22 @@ test("列表里的表格隔空行也认", () => {
   assert.equal(b.metaLine, lines.length - 1);
   assert.deepEqual(writeBlock(blockTable(lines, b)!, b), lines.slice(2));
 });
+
+test("别处用双链引用这张表后（空行、^id、空行、注释）照样认注释", () => {
+  const lines = ["前文", "", ...TABLE, "", "^f49cc8", "", META, "注：单位为元", "", "下面一段，见[[#^f49cc8]]"];
+  const [b] = findTables(lines);
+  assert.equal(b.metaLine, 2 + TABLE.length + 3);
+  assert.deepEqual(b.meta?.merge, ["A2:B2"]);
+  const out = writeBlock(blockTable(lines, b)!, b);
+  assert.deepEqual(out, [...TABLE, "", "^f49cc8", "", META]);
+  assert.deepEqual(lines.slice(b.start, b.stop), out);
+  // 列表里也一样
+  const li = ["- 项", "", ...TABLE.map((l) => "\t" + l), "", "\t^abc", "", "\t" + META];
+  const [c] = findTables(li);
+  assert.equal(c.metaLine, li.length - 1);
+  assert.deepEqual(writeBlock(blockTable(li, c)!, c), li.slice(2));
+  // 块标识后面不是我们的注释：不认，块标识也不算进这张表
+  const [d] = findTables([...TABLE, "", "^abc", "", "文字", "", META]);
+  assert.equal(d.metaLine, null);
+  assert.equal(d.stop, TABLE.length);
+});

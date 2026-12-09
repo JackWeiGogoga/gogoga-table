@@ -126,6 +126,35 @@ async function sectionText(app: App, ctx: MarkdownPostProcessorContext, text: st
   return file instanceof TFile ? app.vault.cachedRead(file) : "";
 }
 
+/**
+ * 嵌入别的笔记里的一段（![[笔记#^id]]、![[笔记#标题]]）：Obsidian 只给这一段的文字，行号从 0 算，
+ * 表格下面的注释（合并、颜色）不在里面（B站 ZhangLe 引用表格）。这时到原笔记里按表格的内容找到同一张，
+ * 用原笔记的行和块：显示带上注释，改了以后写回也不会把注释丢掉。不是片段（整篇）时返回 null，不多读文件
+ */
+async function embedSource(
+  app: App,
+  ctx: MarkdownPostProcessorContext,
+  lines: string[],
+  blocks: TableBlock[],
+): Promise<{ lines: string[]; blocks: TableBlock[] } | null> {
+  const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
+  if (!(file instanceof TFile)) return null;
+  const sections = app.metadataCache.getFileCache(file)?.sections;
+  const last = sections?.length ? sections[sections.length - 1].position.end.line : -1;
+  if (last < lines.length) return null;
+  const full = (await app.vault.cachedRead(file)).split("\n");
+  const all = findTables(full, { quotes: true });
+  const key = (ls: string[], b: TableBlock) => ls.slice(b.start, b.end).join("\n");
+  const mapped: TableBlock[] = [];
+  for (const b of blocks) {
+    const k = key(lines, b);
+    const same = all.filter((a) => key(full, a) === k);
+    const hit = same.find((a) => a.meta) ?? same[0];
+    if (hit && !mapped.includes(hit)) mapped.push(hit);
+  }
+  return mapped.length ? { lines: full, blocks: mapped } : null;
+}
+
 /** 笔记里有没有表标题、表注（先粗看一眼，没有就不用每段都找一遍表格） */
 const mayHaveCaption = (text: string) => text.includes('"title":"') || text.includes('"note":"');
 
@@ -563,9 +592,12 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
     // 原文正常拿得到时同步处理（不多等一拍，免得先闪一下原生表格）
     const text = info.text || (await sectionText(app, ctx, info.text));
     if (!text) return;
-    const lines = text.split("\n");
+    let lines = text.split("\n");
     if (mayHaveCaption(text)) markCaption(el, lines, info.lineStart);
-    const blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
+    let blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
+    // 嵌入的一段：换成原笔记里的同一张表（带注释），行号也按原笔记
+    const embed = blocks.length && info.lineStart === 0 ? await embedSource(app, ctx, lines, blocks) : null;
+    if (embed) ({ lines, blocks } = embed);
     if (!blocks.length) {
       if (text.includes("gogoga-table")) refreshAbove(el, lines, info.lineStart, info.lineEnd);
       return;
@@ -590,7 +622,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
     for (const [tableEl, block] of pairQuotes(el, lines, blocks)) swap(tableEl, block);
     // 列表项下面紧跟着写的：Obsidian 当成这一项的文字续行（每行一个 <br>），把这几行摘出来换成表格
     for (const block of blocks) {
-      if (native.includes(block) || block.quote || block.owner === null) continue;
+      if (embed || native.includes(block) || block.quote || block.owner === null) continue;
       const li = el.querySelector<HTMLElement>(`li[data-line="${block.owner - info.lineStart}"]`);
       if (!li || li.closest(".ggt")) continue;
       const owner = block.owner;
@@ -619,7 +651,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
         onChange: (next, prev) => {
           const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
           if (!(file instanceof TFile)) return;
-          const near = ctx.getSectionInfo(el)?.lineStart ?? block.start;
+          const near = embed ? block.start : (ctx.getSectionInfo(el)?.lineStart ?? block.start);
           let written = false;
           void app.vault
             .process(file, (data) => {
@@ -647,7 +679,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
         indentTable: (dir) => {
           const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
           if (!(file instanceof TFile)) return;
-          const near = ctx.getSectionInfo(el)?.lineStart ?? block.start;
+          const near = embed ? block.start : (ctx.getSectionInfo(el)?.lineStart ?? block.start);
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
             const all = data.split("\n");
@@ -661,7 +693,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
         onDeleteTable: () => {
           const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
           if (!(file instanceof TFile)) return;
-          const near = ctx.getSectionInfo(el)?.lineStart ?? block.start;
+          const near = embed ? block.start : (ctx.getSectionInfo(el)?.lineStart ?? block.start);
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
             const all = data.split("\n");
