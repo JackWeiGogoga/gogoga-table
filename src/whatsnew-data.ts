@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.44.1",
+  "date": "2026-12-09",
+  "zh": "### 修复\n- 在别处用双链引用表格（`[[#^…]]`）以后，这张表的合并单元格、颜色、表标题表注都不显示了（B 站用户反馈）：Obsidian 把块标识插在表格和插件的注释中间，插件就认不出注释了。现在照样认，块标识原样留着，引用也能用。\n- 用 `![[笔记#^…]]` 把表格嵌进别的笔记时，嵌入里的表格没有合并和颜色；关掉「阅读视图里表格只读」后在嵌入里改表格，还会把原表的合并丢掉。现在嵌入里显示和原笔记一样，改了写回原笔记也带着这些设置。",
+  "en": "### Fixed\n- After another paragraph links to a table with `[[#^…]]`, the table lost its merged cells, colors, title and note (Bilibili feedback): Obsidian puts the block id between the table and the plugin's comment, and the comment was no longer recognized. It is now, and the block id stays as it is, so the link keeps working.\n- A table embedded in another note with `![[note#^…]]` showed without its merged cells and colors, and with \"Read-only tables in Reading view\" turned off, editing it there dropped the original table's merges. The embed now looks like the original, and edits are written back with its settings."
+ },
+ {
   "version": "0.44.0",
   "date": "2026-12-09",
   "zh": "### 新增\n- 卡片视图（[#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)）：表格的每一行画成一张卡片，列很多、很长的表格方便快速浏览。整表菜单顶上那排图标里点「卡片视图」进入，卡片右上角的按钮可以搜索、改卡片设置、切回表格。\n  - 第一列当标题，后面默认显示 3 列，空的不显示；在「卡片设置」里勾选要显示的列。图片列自动当封面，也可以换一列或者不要封面。\n  - 卡片按面板宽度自动排，一行几张随宽度变；卡片最小宽度可以选 180、240、320，也可以自己填。\n  - 有上下合并格子的列（比如按组合并的第一列）不在卡片里显示；合计行不出卡片。\n  - 卡片只能看，要改的话切回表格。阅读视图、导出 PDF 里也显示成卡片；在阅读视图里切到表格只影响当前页面，不改笔记。\n  - 设置存在表格下面那行注释里（`\"view\":\"card\"`），没装插件时还是普通表格。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-04",
   "zh": "### 新增\n- 列宽可以锁定了（群友反馈：模板表格的列宽设好后一直这么用，电脑和手机都按这个宽度）。表格左上角菜单里打开「锁定列宽」，这张表的列宽就改不了：拖列边、双击列边、平均分布、撑满页面、恢复自动宽度、设置列宽都不起作用，菜单里这几项变灰并说明原因；加列、改内容照常。锁定跟着表格存在笔记里，复制这张表也会带过去。再点一次「锁定列宽」解锁。\n\n### 修复\n- 选中的格子里有表头时，看不到选中框和底色，只看得到右下角的小方块（群友反馈）；从表头拖到正文时，只框住了正文那几格，看起来像只选中了下面的。现在选中框画在表头上面。\n- 手机上全屏查看表格时，右上角的 × 落在状态栏里，很难点到（群友反馈）。现在按手机状态栏的高度往下让开，按钮也加大了。",
   "en": "### Added\n- Column widths can be locked (user feedback: once a template table's widths are right, keep them that way on both desktop and phone). Turn on **Lock column widths** in the table menu (top-left corner) and the table's widths can't change: dragging or double-clicking a column edge, distribute, fit to page, reset to automatic and set column width do nothing, and those menu items are greyed out with the reason. Adding columns and editing content work as usual. The lock is saved with the table in the note and comes along when the table is copied. Click **Lock column widths** again to unlock.\n\n### Fixed\n- When a selection included header cells, its outline and tint didn't show, only the small square at the bottom right (user feedback); dragging from the header into the body outlined only the body cells, so it looked as if only those were selected. The selection outline is now drawn above the header.\n- On phones, the × in the top-right corner of the full-screen table view sat under the status bar and was hard to tap (user feedback). It now moves down by the height of the status bar, and the button is larger."
- },
- {
-  "version": "0.36.1",
-  "date": "2026-12-04",
-  "zh": "### 改进\n- 格子里的脚注，鼠标停在上面弹出的内容现在是渲染好的（#27）：加粗、链接、HTML 标签都正常显示，脚注定义里缩进的续行也一起显示，样子和 Obsidian 自己的悬停预览一样。以前显示的是原文提示条，只有定义的第一行。\n\n### 修复\n- 改了脚注的内容（脚注定义或行内脚注）后切到阅读视图，格子里的脚注悬停看到的还是旧内容，要重新打开笔记才更新（#27）。现在悬停时总是取最新的内容。\n- 阅读视图底下脚注列表里的 ↩ 跳不回表格里的脚注（#27）。现在点 ↩ 会滚到表格里对应的上标，并闪一下。",
-  "en": "### Changed\n- Hovering a footnote in a cell now shows its content rendered (#27): bold, links and HTML show properly, indented continuation lines of the definition are included, and it looks like Obsidian's own hover preview. It used to be a plain-text tooltip with only the first line of the definition.\n\n### Fixed\n- After editing a footnote's content (its definition or an inline footnote), switching to reading view still showed the old content when hovering the footnote in a cell until the note was reopened (#27). Hovering now always shows the current content.\n- The ↩ links in the footnote list at the bottom of reading view didn't jump back to footnotes in tables (#27). Clicking ↩ now scrolls to the matching superscript in the table and briefly highlights it."
  }
 ];
