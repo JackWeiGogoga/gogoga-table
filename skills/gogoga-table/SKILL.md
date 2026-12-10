@@ -1,6 +1,6 @@
 ---
 name: gogoga-table
-description: Write Markdown tables for the gogoga Table plugin for Obsidian. Use when the user asks to create, fill in, restyle or restructure a table, 表格 or 飞书式表格 in an Obsidian note, or to turn data, a list, a plan or a comparison into one, and wants colors, column widths, merged cells, a total row, status labels, multi-row headers, folding or other styling. Covers the GFM table itself, the one-line `<!-- gogoga-table: {...} -->` comment below it and every key it holds, A1 cell addresses, and how rich text is stored inside cells.
+description: Write Markdown tables for the gogoga Table plugin for Obsidian. Use when the user asks to create, fill in, restyle or restructure a table, 表格 or 飞书式表格 in an Obsidian note, or to turn data, a list, a plan or a comparison into one, and wants colors, column widths, merged cells, a total row, status labels, column types (dates, number formats, progress bars, multi-select tags), multi-row headers, frozen columns, a caption, card view, folding or other styling. Covers the GFM table itself, the one-line `<!-- gogoga-table: {...} -->` comment below it and every key it holds, A1 cell addresses, and how rich text is stored inside cells.
 ---
 
 # gogoga Table
@@ -21,7 +21,8 @@ The plugin has no file format of its own: a table is a standard GFM Markdown tab
 - Horizontal alignment uses the standard delimiter cells: `:---` left, `:---:` center, `---:` right, `---` default.
 - Every row starts at the beginning of the line and contains `|`. The table ends at the first blank line or line without a pipe.
 - Outer pipes are optional, and so is padding with spaces; the plugin keeps whichever style the table already has.
-- A table can also sit under a list item, indented one level deeper than the item, right after it or after one blank line, every row with the same indentation. Tables in code blocks, quotes and callouts (`>`) are not handled by the plugin.
+- A table can also sit under a list item, indented one level deeper than the item, right after it or after one blank line, every row with the same indentation.
+- A table can sit in a quote or a callout: every row (and the comment) starts with exactly the same `> ` prefix (`> > ` for a nested one). In a callout the table may follow the `> [!note]` line directly. Tables in code blocks are not handled.
 
 ## The comment
 
@@ -61,14 +62,58 @@ Per-column keys are arrays indexed by column (index 0 = column A); use `null` fo
 | `calc` | per column | Total: `"sum"`, `"avg"`, `"count"`, `"max"`, `"min"`. If any column has one, the **last row is the total row** | `"calc":[null,"sum","avg"]` |
 | `opts` | per column | Status column: an object mapping each status value to a color name; `null` for ordinary columns | `"opts":[null,{"Done":"green","Todo":"gray"}]` |
 | `headerCol` | `true` | Style the first column as a header column (tinted, bold) | `"headerCol":true` |
-| `freeze` | `1` | Keep the first column fixed when scrolling sideways; only works together with `headerCol` | `"headerCol":true,"freeze":1` |
+| `freeze` | integer ≥ 1 | Keep that many columns on the left fixed when scrolling sideways. Leave at least one column unfrozen | `"freeze":2` |
+| `rh` | per row | Row height in pixels (20–2000), keyed by row number as in cell addresses (header = `"1"`); text that doesn't fit is hidden until edited. Omit for automatic height | `"rh":{"1":48,"3":80}` |
+| `trunc` | per column | `1` = one line per cell, long text ends with "…"; `null` = wrap | `"trunc":[null,1]` |
+| `al` | per cell | Horizontal alignment of one cell, `"left"`, `"center"` or `"right"`, overriding its column's alignment from the delimiter row | `"al":{"B4":"right"}` |
 | `head` | `2` or `3` | Number of header rows. The Markdown header plus the next one or two rows are drawn as header, stick to the top together, and are left out of sorting, totals and fill. Omit for 1 | `"head":2` |
-| `style` | string | This table's style: `"default"`, `"zebra"`, `"minimal"`, `"academic"` (three-line table). Omit to follow the settings | `"style":"academic"` |
+| `style` | string | This table's line style: `"default"`, `"minimal"`, `"academic"` (three-line table). Omit to follow the settings. The older `"zebra"` is still read, as default + `zebra:1` | `"style":"academic"` |
+| `zebra` | `1` or `0` | Striped rows on (`1`) or off (`0`), with any style. Omit to follow the settings | `"zebra":1` |
 | `density` | string | Row spacing: `"comfortable"` or `"compact"`. Omit to follow the settings | `"density":"compact"` |
 | `fs` | number | Text size of the whole table as a multiplier, 0.5 to 3 (`1` is normal and is dropped). The menu uses 0.75, 0.85, 1, 1.15, 1.3 | `"fs":0.85` |
 | `fz` | per cell | Text size multiplier of a cell, 0.5 to 3; multiplied with `fs` | `"fz":{"A1":1.3}` |
 | `wide` | `1` | The table is meant to be wider than the page and scroll sideways; "Scale column widths to fit" leaves it alone | `"wide":1` |
 | `fold` | `1` | Folded: only the header rows and a "Show N rows" bar are shown until the reader unfolds it. Needs at least one row below the header | `"fold":1` |
+| `lock` | `1` | Column widths are locked (for templates): dragging and menus can't change them | `"lock":1` |
+| `ty` | per column | Column type, see [Column types](#column-types); `null` for ordinary columns | `"ty":[null,{"t":"date"},{"t":"bar"}]` |
+| `view` | `"card"` | Show the table as read-only cards, one card per body row. Omit for a table | `"view":"card"` |
+| `cw` | number | Card view: minimum card width in pixels, 120–800 (default 240) | `"cw":300` |
+| `cv` | per column | Card view: `1` always show the column, `0` hide it, `2` use it as the card's cover image; `null` = default (first column is the title, the next three are shown, an image column becomes the cover) | `"cv":[null,null,0,2]` |
+| `title` / `note` | string | Caption above / note below the table, written by the plugin; see [Caption and table note](#caption-and-table-note) | `"title":"k3j9a"` |
+
+### Column types
+
+`ty` changes how a column is edited and drawn; the cells always hold readable text.
+
+| `ty` entry | Column | Cell text |
+|---|---|---|
+| `{"t":"date"}` | Date, with a calendar picker | `2026-11-17`. Add `"f":"slash"` for `2026/11/17`, or `"f":"link"` for a daily-note link `[[2026-11-17]]` (named in the Daily notes format) |
+| `{"t":"num"}` | Number with a fixed format | A plain number. Options: `"g":1` thousands separators (`1,234`), `"u":"$"` currency sign (`¥` `$` `€` `£`), `"p":1` percent (`12%`), `"d":2` decimals (0–4). Write the cells already in that format: `{"t":"num","g":1,"u":"$","d":2}` → `$1,234.50` |
+| `{"t":"bar"}` | Progress bar | `60%`, `3/5`, or `0.6` |
+| `{"t":"multi"}` | Multi-select tags | Tags separated by `, ` (`Design, Urgent`); colors for each tag go in `opts`, as for a status column |
+| `{"t":"enc"}` | Encrypted with the user's master password | Ciphertext the plugin writes; see [Encrypted cells](#encrypted-cells) |
+
+A single-choice status column has no `ty`: it is just `opts`.
+
+### Caption and table note
+
+A caption (title) is an ordinary line of text above the table with a blank line in between; a table note is the paragraph directly below the comment (it can be several lines). The comment's `title` / `note` holds a fingerprint of that text, so the plugin can tell its caption from the paragraph that happens to sit there. Only for tables at the start of the line (not in lists, quotes or callouts).
+
+```markdown
+Table 1 Sales summary
+
+| Month | Amount |
+| --- | ---: |
+| Jan | 120 |
+<!-- gogoga-table: {"title":"<fingerprint>","note":"<fingerprint>"} -->
+Source: finance team
+```
+
+The fingerprint is FNV-1a (32-bit) over the text, trimmed, with each line trimmed and lines joined by `\n`, written in base 36. If you can't compute it, write the lines and leave `title` / `note` out: the text is still there, just not styled as a caption. When you change the text of an existing caption or note, update or remove its fingerprint; a stale one only stops the caption styling, the text is never touched.
+
+### Encrypted cells
+
+A cell like `%%🔐γ …base64… 🔐%%` is encrypted (the format of the Meld Encrypt plugin). Never write, change or decrypt these yourself: copy them exactly as they are, and leave the user to add or remove encryption in the plugin.
 
 ### Merged cells
 
@@ -150,6 +195,7 @@ Status column with labels, a total row, a header column, widths and a highlighte
 - The comment, if any, is one line directly below the last row, with valid JSON and no raw `|`.
 - Addresses count the header as row 1; per-column arrays line up with the columns.
 - Only the seven color names in `bg`, `fg` and `opts`.
+- Cells of a typed column (`ty`) are already written in that column's format; encrypted cells are copied unchanged.
 - Merged ranges: text in the top-left cell, the rest empty, no range across the header boundary.
 - With `calc`, the last row is the total row and its values are already correct.
 - `|` inside cells is escaped as `\|`; line breaks are `<br>`.
