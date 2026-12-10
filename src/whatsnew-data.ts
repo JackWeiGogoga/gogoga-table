@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.47.0",
+  "date": "2026-12-10",
+  "zh": "### 新增\n- 单个格子也能设左右对齐：右键格子（或拖选一片）点左对齐、居中、右对齐，只改选中的格子，比如表格第一行的标题居中、下面的项目照旧靠左。合并的格子一样能设。列菜单里的对齐照旧改整列，同时把这一列单独设过的格子一起改过来。别的软件打开笔记时，看到的还是整列的对齐。",
+  "en": "### Added\n- Left/center/right alignment for individual cells: right-click a cell (or a selected range) and pick an alignment to change just those cells, e.g. a centered title row above left-aligned items. Works on merged cells too. The column menu still aligns the whole column, and now also resets cells in that column that had their own alignment. Other apps still show the column alignment."
+ },
+ {
   "version": "0.46.0",
   "date": "2026-12-10",
   "zh": "### 新增\n- 表格四边加行、加列的「+」可以分别关掉（群友反馈：表格下面那条加号空隙大，总是误点）：设置里「加行、加列的『+』」一行有上、下、左、右四个按钮，亮着的那边显示，点一下切换；比如只关「下」，点表格下面就不会再加出一行。关掉的那边还能用行列菜单加行、加列，或者在最后一格按 Tab 加一行。默认都开，和以前一样。\n\n### 修复\n- 调列宽、行高的线太灵敏（GitHub #35）：鼠标在表格里随便划过就一路闪。现在线要在边线上停一下才淡入，划过去不再闪；光标照样马上变、按下就能拖。调行高改为只在首列（横着滚过就是看得见的第一列）的行边线上拖，表格中间上下划过不会再出横线；调列宽照旧在整张表的列边线上都能拖。\n- iPhone 上编辑横着滚过的表格时，整篇笔记往左偏一截、标题被切掉。原因是选中那一列的列手柄、调列宽的圆点在列滚出可视区时还画在笔记右边外面，把笔记撑宽了；现在列手柄放在这一列看得见的那段中间，圆点滚出去时先藏起来。\n- 手机、平板上也能调行高了：点一格后，这一格的下边线中间出现一个圆点把手，手指按住上下拖改这一行的高度（选着整几行时一起改），点两下恢复自动。之前触屏上没有「鼠标移到下边线」，行高没法调（iPhone 真机上测出来的）。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-06",
   "zh": "### 修复\n- 数字列的小数位改小（比如从 3 位改成 1 位）后没有变化：之前补上的 0 还留着。现在多补的 0 会按新的位数去掉；自己输入的数字不会被四舍五入掉。\n- 用 Cupertino 这类把表格字号写成相对大小的主题时，阅读视图里表格的字比实时预览小一号、表格窄一截，切换视图时表格会变宽变窄。现在两个视图字号一样。",
   "en": "### Fixed\n- Lowering a number column's decimal places (say from 3 to 1) didn't change anything: numbers kept the zeros padded in by the higher setting. Padded trailing zeros are now dropped down to the new setting. Digits you typed yourself are never rounded away.\n- With themes that set the table text size as a relative value (such as Cupertino), tables in reading view had smaller text and came out narrower than in Live Preview, so they changed width when you switched views. Both views now use the same text size."
- },
- {
-  "version": "0.39.0",
-  "date": "2026-12-05",
-  "zh": "### 新增\n- 整表菜单「复制整张表格」下面加了「剪切整张表格」：连颜色、列宽、合并一起复制，写进剪贴板后删掉这张表，⌘Z 能撤回。阅读视图里能编辑时也有。\n\n### 改进\n- 十字高亮时，选中的那一格也上色，比整行整列深一些，一眼看出交叉点在哪（群友反馈以前那一格反而没颜色）。悬停模式下鼠标下的那一格也一样；在冻结列里也对。\n\n### 修复\n- 表格外面弹出的菜单（正文右键菜单、别的插件的菜单）开着时点表格的格子，菜单不关。现在会关，点的格子照常选中；全屏表格里也一样。",
-  "en": "### Added\n- **Cut whole table** right below **Copy whole table** in the table menu: copies the table with its colours, column widths and merged cells, then deletes it once the clipboard write succeeds; ⌘Z brings it back. Also available in reading view when the table is editable.\n\n### Improved\n- With the crosshair highlight on, the selected cell is now tinted too, a bit darker than its row and column, so the crossing point is easy to see (it used to be the only cell without colour). The same goes for the cell under the mouse in hover mode, and for cells in frozen columns.\n\n### Fixed\n- Clicking a table cell didn't close a menu opened outside the table (the editor's right-click menu or another plugin's menu). It closes now, and the cell is selected as usual; full-screen tables too."
  }
 ];
