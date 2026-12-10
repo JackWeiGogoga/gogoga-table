@@ -5,6 +5,7 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Fixed
+- The lines for resizing columns and rows were too eager (GitHub #35): just moving the mouse across a table made them flash on every border it crossed. A line now fades in only after the pointer rests on the border for a moment, so passing over it no longer flashes; the cursor still changes at once and you can drag right away. Row height is now dragged from the row borders in the first column (the first visible column after scrolling sideways), so moving up and down through the middle of a table no longer shows row lines; column widths can still be dragged from any column border.
 - On iPhone, editing a table that was scrolled sideways shifted the whole note left and cut off its title. The selected column's handle and the round column-width handle were still drawn past the note's right edge after the column scrolled out of view, widening the note. The column handle now sits in the middle of the column's visible part, and the width handle hides while its edge is out of view.
 - Row height can now be changed on phones and tablets: tap a cell and a round handle appears in the middle of its bottom edge; drag it up or down to set the row's height (all selected rows when whole rows are selected), and tap it twice to go back to automatic. Touch screens had no way to reach a row's bottom edge before.
 
