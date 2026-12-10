@@ -5,7 +5,7 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 ## [Unreleased]
 
 ### Added
-- Setting "Show the + buttons for adding rows and columns" (user feedback: the + strip under a table was easy to click by accident). Off: the + buttons along a table's edges are hidden, so clicking under a table no longer adds a row. You can still add rows and columns from the row and column menus, or press Tab in the last cell. On by default, as before.
+- The + buttons for adding rows and columns can be turned off edge by edge (user feedback: the + strip under a table was easy to click by accident). Settings have a switch each for the top, bottom, left and right one; turn off just the bottom one and clicking under a table no longer adds a row. You can still add rows and columns from the row and column menus, or press Tab in the last cell to add a row. All on by default, as before.
 
 ### Fixed
 - The lines for resizing columns and rows were too eager (GitHub #35): just moving the mouse across a table made them flash on every border it crossed. A line now fades in only after the pointer rests on the border for a moment, so passing over it no longer flashes; the cursor still changes at once and you can drag right away. Row height is now dragged from the row borders in the first column (the first visible column after scrolling sideways), so moving up and down through the middle of a table no longer shows row lines; column widths can still be dragged from any column border.

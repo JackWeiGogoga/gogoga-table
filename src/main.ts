@@ -75,6 +75,13 @@ export default class TablePlugin extends Plugin {
     if (this.diag) watchMarkdown(this.app, this, this.diag, () => true);
     const saved = (await this.loadData()) as Partial<TableSettings> | null;
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
+    // 0.45.1 开发中短暂有过一个总开关 addButtons：关着的换成四边都关
+    const legacyAdd = (saved as { addButtons?: boolean } | null)?.addButtons;
+    if (legacyAdd !== undefined) {
+      if (legacyAdd === false) Object.assign(this.settings, { addTop: false, addBottom: false, addLeft: false, addRight: false });
+      delete (this.settings as Partial<TableSettings> & { addButtons?: boolean }).addButtons;
+      await this.saveData(this.settings);
+    }
     // 以前「样式」里有斑马纹：换成默认样式 + 斑马纹开关（#28）
     if ((this.settings.preset as string) === "zebra") {
       this.settings.preset = "default";
@@ -311,14 +318,25 @@ function settingSpecs(hasKeychain: boolean): SettingSpec[] {
         : "Tables narrower than the page sit in the middle of it, in Reading view and Live Preview, instead of on the left. Tables wider than the page (which scroll sideways) and tables that fill the page width stay as they are. Display only — nothing is written to your notes.",
       type: "toggle",
     },
-    {
-      key: "addButtons",
-      name: zh ? "显示加行、加列的「+」" : "Show the + buttons for adding rows and columns",
-      desc: zh
-        ? "鼠标移到表格上时，四边出现加行、加列的「+」。关掉就不显示，表格下面那条不会再被误点；加行、加列还能用行列菜单，或者在最后一格按 Tab。"
-        : "The + buttons that appear along a table's edges when the mouse is over it, for adding a row or column. Off: they're hidden, so the one under the table can't be clicked by accident; you can still add rows and columns from the row and column menus, or press Tab in the last cell.",
-      type: "toggle",
-    },
+    ...(
+      [
+        ["addTop", "表格上方的「+」（在第一行前加行）", "The + above a table (adds a row before the first)"],
+        ["addBottom", "表格下方的「+」（在最后加一行）", "The + below a table (adds a row at the end)"],
+        ["addLeft", "表格左边的「+」（在第一列前加列）", "The + left of a table (adds a column before the first)"],
+        ["addRight", "表格右边的「+」（在最后加一列）", "The + right of a table (adds a column at the end)"],
+      ] as const
+    ).map(([key, zhName, enName], i) => ({
+      key,
+      name: zh ? zhName : enName,
+      // 说明只写在第一项上，四项挨着放
+      desc:
+        i === 0
+          ? zh
+            ? "鼠标移到表格上时四边出现的加行、加列按钮，每一边可以单独关；比如嫌下面那条容易误点，就只关「下方」。关掉的那边还能用行列菜单加行、加列，或者在最后一格按 Tab 加一行。从右到左的表格左右对调。手机上本来就只有下方和右边的。"
+            : "The buttons for adding rows and columns that appear along a table's edges when the mouse is over it. Each edge can be turned off on its own — for example, turn off just the bottom one if you keep clicking it by accident. You can still add rows and columns from the row and column menus, or press Tab in the last cell to add a row. Left and right swap for right-to-left tables. Phones only show the bottom and right ones anyway."
+          : "",
+      type: "toggle" as const,
+    })),
     {
       key: "hideBlankAbove",
       name: zh ? "隐藏表格上方的空行" : "Hide the blank line above tables",
