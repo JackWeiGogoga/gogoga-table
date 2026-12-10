@@ -312,6 +312,14 @@ function settingSpecs(hasKeychain: boolean): SettingSpec[] {
       type: "toggle",
     },
     {
+      key: "addButtons",
+      name: zh ? "显示加行、加列的「+」" : "Show the + buttons for adding rows and columns",
+      desc: zh
+        ? "鼠标移到表格上时，四边出现加行、加列的「+」。关掉就不显示，表格下面那条不会再被误点；加行、加列还能用行列菜单，或者在最后一格按 Tab。"
+        : "The + buttons that appear along a table's edges when the mouse is over it, for adding a row or column. Off: they're hidden, so the one under the table can't be clicked by accident; you can still add rows and columns from the row and column menus, or press Tab in the last cell.",
+      type: "toggle",
+    },
+    {
       key: "hideBlankAbove",
       name: zh ? "隐藏表格上方的空行" : "Hide the blank line above tables",
       desc: zh

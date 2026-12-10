@@ -42,6 +42,8 @@ export interface TableSettings extends SecretSettings {
   hideBlankAbove: boolean;
   /** 表头文字加粗（默认开）：关掉表头行、表头列用常规字重（B 站 SunTinG_） */
   headBold: boolean;
+  /** 表格四边显示加行、加列的「+」（默认开）：关掉就不显示，下边那条不会再被误点（群友 zhiqiang）；加行加列还能用菜单、Tab */
+  addButtons: boolean;
   /** 表格样式优先于主题（默认开）：主题给 table / th / td 写了 !important 的边框、底色、文字颜色也压过去 */
   strictStyle: boolean;
   /** 格子左右内边距（像素，默认 10）：嫌格子两边空得多可以调小（#14）；「紧凑」行距时最多 8 */
@@ -81,6 +83,7 @@ export const DEFAULT_SETTINGS: TableSettings = {
   hideBlankAbove: false,
   strictStyle: true,
   headBold: true,
+  addButtons: true,
   cellPadX: 10,
   fontSize: 1,
   align: "left",
@@ -505,6 +508,7 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
       root.dataset.defFit = settings().fitCols ? "1" : "";
       root.dataset.defStrict = settings().strictStyle ? "1" : "";
       root.toggleClass("is-head-plain", !settings().headBold);
+      root.toggleClass("is-no-add", !settings().addButtons);
       // 居中要排的是装表格的那层（实时预览的 .ggt-lp、阅读视图的 .ggt-reading），表格自己的外框跟着表格宽度走、贴左放
       const holder = root.parentElement;
       if (holder?.matches(".ggt-lp, .ggt-reading")) {
