@@ -235,9 +235,12 @@ interface SettingSpec {
   key: keyof TableSettings;
   name: string;
   desc?: string;
-  type: "toggle" | "dropdown" | "secret";
+  type: "toggle" | "dropdown" | "secret" | "edges";
   options?: Record<string, string>;
 }
+
+/** 加行、加列的「+」四边各自开关：一行里四个能多选的按钮（上 下 左 右），亮着的就是显示 */
+const ADD_EDGES = ["addTop", "addBottom", "addLeft", "addRight"] as const;
 
 /** 设置项清单：Obsidian 1.13 起交给它的声明式设置（设置里能搜到），更早的版本照这份清单自己画 */
 function settingSpecs(hasKeychain: boolean): SettingSpec[] {
@@ -318,25 +321,14 @@ function settingSpecs(hasKeychain: boolean): SettingSpec[] {
         : "Tables narrower than the page sit in the middle of it, in Reading view and Live Preview, instead of on the left. Tables wider than the page (which scroll sideways) and tables that fill the page width stay as they are. Display only — nothing is written to your notes.",
       type: "toggle",
     },
-    ...(
-      [
-        ["addTop", "表格上方的「+」（在第一行前加行）", "The + above a table (adds a row before the first)"],
-        ["addBottom", "表格下方的「+」（在最后加一行）", "The + below a table (adds a row at the end)"],
-        ["addLeft", "表格左边的「+」（在第一列前加列）", "The + left of a table (adds a column before the first)"],
-        ["addRight", "表格右边的「+」（在最后加一列）", "The + right of a table (adds a column at the end)"],
-      ] as const
-    ).map(([key, zhName, enName], i) => ({
-      key,
-      name: zh ? zhName : enName,
-      // 说明只写在第一项上，四项挨着放
-      desc:
-        i === 0
-          ? zh
-            ? "鼠标移到表格上时四边出现的加行、加列按钮，每一边可以单独关；比如嫌下面那条容易误点，就只关「下方」。关掉的那边还能用行列菜单加行、加列，或者在最后一格按 Tab 加一行。从右到左的表格左右对调。手机上本来就只有下方和右边的。"
-            : "The buttons for adding rows and columns that appear along a table's edges when the mouse is over it. Each edge can be turned off on its own — for example, turn off just the bottom one if you keep clicking it by accident. You can still add rows and columns from the row and column menus, or press Tab in the last cell to add a row. Left and right swap for right-to-left tables. Phones only show the bottom and right ones anyway."
-          : "",
-      type: "toggle" as const,
-    })),
+    {
+      key: "addTop",
+      name: zh ? "加行、加列的「+」" : "+ buttons for adding rows and columns",
+      desc: zh
+        ? "表格四边的加行、加列按钮，亮着的那边显示，点一下切换。嫌下面那条容易误点，就只关「下」；关掉后还能用行列菜单加，或在最后一格按 Tab 加一行。"
+        : "The add row / add column buttons along a table's edges. Highlighted edges show them; click to switch. Turn off just Bottom if you keep hitting it by accident; you can still add from the row and column menus, or press Tab in the last cell.",
+      type: "edges",
+    },
     {
       key: "hideBlankAbove",
       name: zh ? "隐藏表格上方的空行" : "Hide the blank line above tables",
@@ -453,7 +445,9 @@ class TableSettingTab extends PluginSettingTab {
     const items: SettingDefinitionItem[] = settingSpecs(!!keychain(this.app) && requireApiVersion("1.13.2")).map((x) => ({
       name: x.name,
       desc: x.desc,
-      control: x.type === "toggle" ? { type: "toggle", key: x.key } : x.type === "secret" ? { type: "secret", key: x.key } : { type: "dropdown", key: x.key, options: x.options ?? {} },
+      ...(x.type === "edges"
+        ? { aliases: ["+", "add row", "add column", "加号", "加行", "加列", "误触"], render: (row: Setting) => this.renderEdges(row) }
+        : { control: x.type === "toggle" ? { type: "toggle", key: x.key } : x.type === "secret" ? { type: "secret", key: x.key } : { type: "dropdown", key: x.key, options: x.options ?? {} } }),
     }));
     // 状态列预设放在加密那几项前面
     const at = items.findIndex((x) => "control" in x && x.control?.key === "secretLock");
@@ -494,6 +488,30 @@ class TableSettingTab extends PluginSettingTab {
     };
   }
 
+  /** 「上 下 左 右」四个按钮：亮着（mod-cta）的那边显示加号，点一下切换、马上存 */
+  private renderEdges(row: Setting): void {
+    const zh = getLanguage().startsWith("zh");
+    const label: Record<(typeof ADD_EDGES)[number], string> = zh
+      ? { addTop: "上", addBottom: "下", addLeft: "左", addRight: "右" }
+      : { addTop: "Top", addBottom: "Bottom", addLeft: "Left", addRight: "Right" };
+    // 四个按钮包成一组横排（直接加在 controlEl 上，设置页窄时会一个一个竖着堆）
+    const seg = row.controlEl.createDiv({ cls: "ggt-edge-seg" });
+    for (const key of ADD_EDGES) {
+      const b = seg.createEl("button", { text: label[key], attr: { type: "button", "data-edge": key } });
+      const paint = () => {
+        const on = this.plugin.settings[key];
+        b.toggleClass("is-on", on);
+        b.setAttr("aria-pressed", String(on));
+      };
+      paint();
+      b.addEventListener("click", () => {
+        this.plugin.settings[key] = !this.plugin.settings[key];
+        paint();
+        void this.plugin.saveSettings();
+      });
+    }
+  }
+
   getControlValue(key: string): unknown {
     const v = this.plugin.settings[key as keyof TableSettings];
     return typeof v === "number" ? String(v) : v;
@@ -518,7 +536,8 @@ class TableSettingTab extends PluginSettingTab {
           .addButton((b) => b.setButtonText(t("presetManage")).onClick(() => this.plugin.openPresets()));
       const row = new Setting(containerEl).setName(x.name);
       if (x.desc) row.setDesc(x.desc);
-      if (x.type === "secret") row.addText((tx) => tx.setValue(this.getControlValue(x.key) as string).onChange((v) => this.setControlValue(x.key, v.trim())));
+      if (x.type === "edges") this.renderEdges(row);
+      else if (x.type === "secret") row.addText((tx) => tx.setValue(this.getControlValue(x.key) as string).onChange((v) => this.setControlValue(x.key, v.trim())));
       else if (x.type === "toggle") row.addToggle((tg) => tg.setValue(this.getControlValue(x.key) as boolean).onChange((v) => this.setControlValue(x.key, v)));
       else row.addDropdown((dd) => dd.addOptions(x.options ?? {}).setValue(this.getControlValue(x.key) as string).onChange((v) => this.setControlValue(x.key, v)));
     }
