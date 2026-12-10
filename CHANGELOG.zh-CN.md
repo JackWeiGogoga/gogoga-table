@@ -4,6 +4,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-10
+
 ### 新增
 - 表格四边加行、加列的「+」可以分别关掉（群友反馈：表格下面那条加号空隙大，总是误点）：设置里「加行、加列的『+』」一行有上、下、左、右四个按钮，亮着的那边显示，点一下切换；比如只关「下」，点表格下面就不会再加出一行。关掉的那边还能用行列菜单加行、加列，或者在最后一格按 Tab 加一行。默认都开，和以前一样。
 
@@ -690,7 +692,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.45.0...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.46.0...HEAD
+[0.46.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.45.0...0.46.0
 [0.45.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.1...0.45.0
 [0.44.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.44.0...0.44.1
 [0.44.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.43.0...0.44.0
