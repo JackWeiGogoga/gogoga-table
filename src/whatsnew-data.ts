@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.48.0",
+  "date": "2026-12-11",
+  "zh": "### 新增\n- 格子编辑的格式栏加上 H 按钮（Markdown 高亮 `==文字==`），和脑图、正文编辑一样。\n- 看大图能切换：表格里有几张图时，按 ← / →、点两边的箭头或左右滑，切到上一张、下一张，右下角显示「3 / 7」。",
+  "en": "### Added\n- The format bar for editing cells now has an H button (Markdown highlight `==text==`), the same as in mind maps and the note editor.\n- The image viewer can switch images: when the table has several images, press ← / →, click the arrows on either side or swipe to go to the previous or next one. The bottom right shows \"3 / 7\"."
+ },
+ {
   "version": "0.47.0",
   "date": "2026-12-10",
   "zh": "### 新增\n- 单个格子也能设左右对齐：右键格子（或拖选一片）点左对齐、居中、右对齐，只改选中的格子，比如表格第一行的标题居中、下面的项目照旧靠左。合并的格子一样能设。列菜单里的对齐照旧改整列，同时把这一列单独设过的格子一起改过来。别的软件打开笔记时，看到的还是整列的对齐。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-06",
   "zh": "### 新增\n- callout 里的表格也由插件接管了（用户反馈）。光标在 callout 外面时，callout 照常显示，里面的表格带着合并单元格、颜色和列宽；点进 callout 就能像别的表格一样编辑，在表格里操作时 callout 不会收起来。阅读模式和导出也会显示这些效果。表格可以紧跟在 callout 标题下面。",
   "en": "### Added\n- Tables in callouts are now handled by the plugin too (user feedback). With the cursor outside the callout, Obsidian shows the callout as usual and the table inside it shows merged cells, colors and column widths. Click the callout to edit it: the table can be edited like any other, and the callout stays open while you work in the table. Reading view and exports show them too. A table can sit right under the callout title."
- },
- {
-  "version": "0.39.1",
-  "date": "2026-12-06",
-  "zh": "### 修复\n- 数字列的小数位改小（比如从 3 位改成 1 位）后没有变化：之前补上的 0 还留着。现在多补的 0 会按新的位数去掉；自己输入的数字不会被四舍五入掉。\n- 用 Cupertino 这类把表格字号写成相对大小的主题时，阅读视图里表格的字比实时预览小一号、表格窄一截，切换视图时表格会变宽变窄。现在两个视图字号一样。",
-  "en": "### Fixed\n- Lowering a number column's decimal places (say from 3 to 1) didn't change anything: numbers kept the zeros padded in by the higher setting. Padded trailing zeros are now dropped down to the new setting. Digits you typed yourself are never rounded away.\n- With themes that set the table text size as a relative value (such as Cupertino), tables in reading view had smaller text and came out narrower than in Live Preview, so they changed width when you switched views. Both views now use the same text size."
  }
 ];
