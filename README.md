@@ -277,6 +277,10 @@ gogoga Mind Map and gogoga Table share the same records and switches.
 
 Bugs and feature requests: please open an [issue](https://github.com/JackWeiGogoga/gogoga-table/issues) with a screenshot or recording and the version. Usage questions are welcome in [GitHub Discussions](https://github.com/JackWeiGogoga/gogoga-site/discussions/categories/q-a). Chinese-speaking users can also join the WeChat group: add `JackWeiGogoga` with the note “gogoga”, or scan the QR code on the [community page](https://obsidian.gogoga.top/en/community/).
 
+## Support
+
+gogoga is free and open source. If this plugin helps you, you can support its development on [afdian (爱发电)](https://afdian.com/a/jackweigogoga). Obsidian also shows a support button for it in the community directory. Bug reports and ideas help just as much.
+
 ## License
 
 [MIT](LICENSE)
