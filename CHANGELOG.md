@@ -4,6 +4,10 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- The format bar for editing cells now has an H button (Markdown highlight `==text==`), the same as in mind maps and the note editor.
+- The image viewer can switch images: when the table has several images, press ← / →, click the arrows on either side or swipe to go to the previous or next one. The bottom right shows "3 / 7".
+
 ## [0.47.0] - 2026-12-10
 
 ### Added
