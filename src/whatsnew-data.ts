@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.49.0",
+  "date": "2026-12-11",
+  "zh": "### 新增\n- 表格里也能用「插入脚注」了（GitHub #27）：选中格子后执行这条命令（命令面板、你设的快捷键、手机工具栏都行），`[^1]` 插进这一格——正在编辑就插在光标处，否则插在上次编辑时光标停的位置。脚注定义自动补在笔记最后，并弹出脚注浮窗，直接接着写定义，和正文里一样。\n\n### 改进\n- 表格里的脚注悬停时，弹出的是 Obsidian 自己的脚注浮窗（GitHub #27）：字号和正文脚注一样偏小，点进去就能直接改脚注定义，编辑和阅读视图都可以。行内脚注 `^[…]` 仍是只看的浮窗，字号也改成一样。\n\n### 修复\n- 导出 PDF 后，表格里的脚注能跳到文末的脚注，文末的 ↩ 也能跳回表格（GitHub #27）。以前只有正文里的脚注能互相跳。",
+  "en": "### Added\n- \"Insert footnote\" now works inside tables (GitHub #27): with a cell selected, run the command (command palette, your hotkey, or the mobile toolbar) and `[^1]` goes into the cell — at the cursor while editing, otherwise where the cursor was when you stopped editing. The definition is added at the end of the note and the footnote popup opens so you can type it right away, just like in the note body.\n\n### Changed\n- Hovering a footnote in a table now opens Obsidian's own footnote popup (GitHub #27): the text is the same smaller size, and you can click into it to edit the footnote's definition, in both editing and reading view. Inline footnotes `^[…]` keep the read-only popup, now at the same size.\n\n### Fixed\n- In PDFs exported from a note, footnotes in tables now link to the footnote at the end, and its ↩ links back to the table (GitHub #27). Previously only footnotes in the note body linked both ways."
+ },
+ {
   "version": "0.48.0",
   "date": "2026-12-11",
   "zh": "### 新增\n- 格子编辑的格式栏加上 H 按钮（Markdown 高亮 `==文字==`），和脑图、正文编辑一样。\n- 看大图能切换：表格里有几张图时，按 ← / →、点两边的箭头或左右滑，切到上一张、下一张，右下角显示「3 / 7」。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-07",
   "zh": "### 新增\n- 表标题和表注（用户反馈）。表格菜单「表头行数」后面点「表标题」在表格上面加一行（中间空一行），点「表注」在表格下面加一行，选中占位文字直接打字换掉。都是笔记里的普通一行字，关掉插件、用别的软件打开也看得到。实时预览、阅读视图和导出 PDF 里标题加粗、表注是小一号的灰字。像普通文字一样改；再点一下「表标题」「表注」就连同那一行删掉。只管顶格的表格（列表、引用、callout 里的不管）。那一行被删掉或换成别的段落时，那段字不会被当成标题、表注，去掉时也不会删它。",
   "en": "### Added\n- Table titles and notes (user feedback). In the table menu, next to **Header rows**, click **Title** to put a line above the table (with an empty line in between) or **Note** to put one right below it; type over the selected placeholder. Both are plain lines in your note, so they still show without the plugin or in other apps. The title is shown in bold and the note in smaller, muted text in Live Preview, reading view and PDF export. Edit them like any text; click **Title** / **Note** again to delete that line. Only tables at the top level of a note (not in lists, quotes or callouts). If the line is deleted or replaced by other text, that text is never treated as a title or note, and removing never deletes it."
- },
- {
-  "version": "0.40.0",
-  "date": "2026-12-06",
-  "zh": "### 新增\n- callout 里的表格也由插件接管了（用户反馈）。光标在 callout 外面时，callout 照常显示，里面的表格带着合并单元格、颜色和列宽；点进 callout 就能像别的表格一样编辑，在表格里操作时 callout 不会收起来。阅读模式和导出也会显示这些效果。表格可以紧跟在 callout 标题下面。",
-  "en": "### Added\n- Tables in callouts are now handled by the plugin too (user feedback). With the cursor outside the callout, Obsidian shows the callout as usual and the table inside it shows merged cells, colors and column widths. Click the callout to edit it: the table can be edited like any other, and the callout stays open while you work in the table. Reading view and exports show them too. A table can sit right under the callout title."
  }
 ];
