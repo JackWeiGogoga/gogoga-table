@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { footnoteDef, footnoteIndex, hasFootnote, markFootnotes } from "../../src/obsidian/footnote";
+import { footnoteDef, footnoteIndex, hasFootnote, markFootnotes, nextFootnoteId } from "../../src/obsidian/footnote";
 
 const DOC = [
   "正文[^a]。",
@@ -53,4 +53,15 @@ test("完整定义：第一行加上缩进的续行（可以隔空行），去�
   assert.equal(footnoteDef(doc, "c"), "单行");
   assert.equal(footnoteDef(doc, "b"), null);
   assert.equal(footnoteDef(doc, "x"), null);
+});
+
+test("新脚注编号：已有纯数字 id 里最大的加一，字母 id 不算", () => {
+  assert.equal(nextFootnoteId("正文[^a]\n\n[^a]: x\n"), "1");
+  assert.equal(nextFootnoteId("一[^1] 二[^3]\n\n[^1]: x\n[^3]: y\n"), "4");
+  assert.equal(nextFootnoteId("格子[^7]，还没写定义\n"), "8");
+});
+
+test("引用位置：同一个脚注每次引用在第几行，代码块和定义行不算", () => {
+  const idx = footnoteIndex("a[^x]\n```\n[^x]\n```\n| b[^x] | c[^x] |\n\n[^x]: 定义\n");
+  assert.deepEqual(idx.occ.get("x"), [0, 4, 4]);
 });

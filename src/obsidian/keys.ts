@@ -8,6 +8,7 @@
 
 import { type App, type Modifier, Scope } from "obsidian";
 import type { TableEditor } from "../editor/editor";
+import { isInsertFootnote } from "./insert-footnote";
 
 interface Hotkey {
   modifiers: string[];
@@ -83,6 +84,11 @@ export function guardEditorHotkeys(app: App, editor: TableEditor): () => void {
       seen.add(id);
       const format = hk.command ? FORMAT_COMMANDS[hk.command] : undefined;
       scope.register(hk.modifiers as Modifier[], hk.key, (ev: KeyboardEvent) => {
+        // 「插入脚注」：表格接管了这条命令（insert-footnote.ts），插进这一格
+        if (isInsertFootnote(hk.command)) {
+          (app as unknown as { commands: { executeCommandById(id: string): boolean } }).commands.executeCommandById(hk.command!);
+          return false;
+        }
         // 加粗、斜体、删除线、高亮、链接由表格处理（按 ⌘B 这类固定键，或用户给这几个命令设的键）；
         // 别的编辑器命令直接拦下，不让它改到正文
         if (!editor.formatKey(ev) && format) editor.formatCommand(format);

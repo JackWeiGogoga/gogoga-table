@@ -331,6 +331,11 @@ function writeDoc(view: EditorView, spec: TransactionSpec): void {
   view.dispatch(native?.tableCell ? { ...spec, filter: false } : spec);
 }
 
+/** 在笔记最后补一段（「插入脚注」的定义，#27）：和写表格一样走 writeDoc */
+export function appendToDoc(view: EditorView, text: string): void {
+  writeDoc(view, { changes: { from: view.state.doc.length, insert: text } });
+}
+
 /** 这个编辑器现在在文件里哪几行：按它在文档里的位置找回所在的表格 */
 function blockAt(view: EditorView, dom: HTMLElement): { block: TableBlock; from: number; to: number } | null {
   let pos: number;

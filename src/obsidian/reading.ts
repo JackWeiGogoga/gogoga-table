@@ -7,6 +7,7 @@
  */
 
 import { withFootnotes } from "./host";
+import { anchorFootnotes, footnoteIndex, type FootnoteIndex, hasFootnote } from "./footnote";
 import { type App, MarkdownRenderChild, type MarkdownPostProcessorContext, MarkdownRenderer, MarkdownView, TFile } from "obsidian";
 import { blankLine, blockTable, findTables, linePrefix, type TableBlock, writeBlock } from "../core/find";
 import type { EditorView } from "@codemirror/view";
@@ -15,7 +16,7 @@ import { merges } from "../core/ops";
 import { canIndent, indentTable } from "../core/indent";
 import { canCaption, captionLines } from "../core/caption";
 import { queueAlignAttached } from "./cap-align";
-import { sameTable, TableEditor } from "../editor/editor";
+import { type EditorHost, sameTable, TableEditor } from "../editor/editor";
 import type { TableHostFactory } from "./host";
 
 class TableChild extends MarkdownRenderChild {
@@ -215,7 +216,7 @@ async function exportProcessor(
   const local: Promise<unknown>[] = [];
   const sized: TableEditor[] = [];
   // 先全部对一遍再换：strict（别的插件的渲染）时有一张对不上就整篇都不换，免得把片段里的表套错
-  const pairs: [HTMLTableElement, Table][] = [];
+  const pairs: [HTMLTableElement, Table, number][] = [];
   const caps = mayHaveCaption(lines.join("\n"));
   let bi = 0;
   for (const tableEl of tables) {
@@ -236,10 +237,12 @@ async function exportProcessor(
     }
     bi = hit + 1;
     if (caps) markExportCaption(el, tableEl, lines, blocks[hit]);
-    pairs.push([tableEl, table]);
+    pairs.push([tableEl, table, blocks[hit].start]);
   }
-  for (const [tableEl, block] of quoted) pairs.push([tableEl, blockTable(lines, block)!]);
-  for (const [tableEl, table] of pairs) {
+  for (const [tableEl, block] of quoted) pairs.push([tableEl, blockTable(lines, block)!, block.start]);
+  const docId = (ctx as MarkdownPostProcessorContext & { docId?: string }).docId;
+  let fnIdx: FootnoteIndex | null = null;
+  for (const [tableEl, table, start] of pairs) {
     const holder = createDiv({ cls: "ggt-reading" });
     tableEl.replaceWith(holder);
     const child = new TableChild(holder);
@@ -249,7 +252,9 @@ async function exportProcessor(
     const host = factory.host(ctx.sourcePath, child, { onChange: () => {}, readonly: true });
     if (host.renderMarkdown) {
       host.renderMarkdown = (cell, md) => {
-        const p = MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
+        let p = MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
+        // 格子里的脚注上标补上真链接（PDF 里能和底下的脚注互相跳）
+        if (docId && hasFootnote(md)) p = p.then(() => anchorFootnotes(holder, (fnIdx ??= footnoteIndex(lines.join("\n"))), start, docId));
         local.push(p);
         promises?.push(p);
         return p;
@@ -572,6 +577,33 @@ function refreshAbove(el: HTMLElement, lines: string[], lineStart: number, lineE
   run(10);
 }
 
+/**
+ * 阅读视图里格子的脚注上标补上和 Obsidian 一样的 id、链接（见 footnote.ts anchorFootnotes）：
+ * 格子是一格一格异步渲染的，有脚注的格子画完后把整张表的上标重新编一遍（同一拍里只编一次）
+ */
+function anchored(host: EditorHost, holder: HTMLElement, lines: string[], start: number, ctx: MarkdownPostProcessorContext): EditorHost {
+  const docId = (ctx as MarkdownPostProcessorContext & { docId?: string }).docId;
+  const render = host.renderMarkdown?.bind(host);
+  if (!docId || !render) return host;
+  let idx: FootnoteIndex | null = null;
+  let queued = false;
+  const run = () => {
+    queued = false;
+    anchorFootnotes(holder, (idx ??= footnoteIndex(lines.join("\n"))), start, docId);
+  };
+  host.renderMarkdown = (cell, md) => {
+    const p = render(cell, md);
+    if (hasFootnote(md))
+      void Promise.resolve(p).then(() => {
+        if (queued) return;
+        queued = true;
+        queueMicrotask(run);
+      });
+    return p;
+  };
+  return host;
+}
+
 export function readingProcessor(app: App, factory: TableHostFactory) {
   return async (el: HTMLElement, ctx: MarkdownPostProcessorContext): Promise<void> => {
     if (!factory.enabled()) return;
@@ -645,7 +677,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
       markWrap(child, holder);
       child.extra = (holder as HTMLElement & { ggtSplit?: HTMLElement[] }).ggtSplit ?? [];
       ctx.addChild(child);
-      const editor = new TableEditor(holder, table, factory.host(ctx.sourcePath, child, {
+      const editor = new TableEditor(holder, table, anchored(factory.host(ctx.sourcePath, child, {
         // 设置「阅读视图里表格只读」（默认开）：和 Obsidian 的阅读视图一致，点格子不进编辑、没有手柄和加号
         readonly: factory.readingReadonly(),
         onChange: (next, prev) => {
@@ -706,7 +738,7 @@ export function readingProcessor(app: App, factory: TableHostFactory) {
             return all.join("\n");
           });
         },
-      }));
+      }), holder, lines, block.start, ctx));
       child.editor = editor;
       mounted.set(holder, editor);
       factory.style(editor.root);

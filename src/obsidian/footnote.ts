@@ -14,6 +14,8 @@ export interface FootnoteIndex {
   def: Map<string, string>;
   /** 脚注 id → 定义在第几行（0 起） */
   defLine: Map<string, number>;
+  /** 有定义的脚注 id → 每次引用在第几行（0 起，按出现顺序）：算 Obsidian 给第几次引用起的 id（fnref-1-2） */
+  occ: Map<string, number[]>;
 }
 
 const DEF_RE = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]?(.*)$/;
@@ -57,16 +59,21 @@ export function footnoteIndex(doc: string): FootnoteIndex {
     body.push([i, blankCode(line)]);
   });
   const ref = new Map<string, number>();
+  const occ = new Map<string, number[]>();
   const inline: { text: string; n: number }[] = [];
   let n = 0;
-  for (const [, line] of body) {
+  for (const [i, line] of body) {
     for (const m of line.matchAll(MARK_RE)) {
       if (m[1] !== undefined) {
-        if (def.has(m[1]) && !ref.has(m[1])) ref.set(m[1], ++n);
+        if (!def.has(m[1])) continue;
+        if (!ref.has(m[1])) ref.set(m[1], ++n);
+        const list = occ.get(m[1]) ?? [];
+        list.push(i);
+        occ.set(m[1], list);
       } else inline.push({ text: m[2], n: ++n });
     }
   }
-  return { ref, inline, def, defLine };
+  return { ref, inline, def, defLine, occ };
 }
 
 function esc(s: string): string {
@@ -118,4 +125,37 @@ export function markFootnotes(md: string, idx: FootnoteIndex): string {
     last = at + m[0].length;
   }
   return last === 0 ? md : out + md.slice(last);
+}
+
+/** 新脚注用的编号：笔记里已有的纯数字脚注 id（定义和引用）里最大的加一，和 Obsidian 的「插入脚注」一样 */
+export function nextFootnoteId(doc: string): string {
+  const idx = footnoteIndex(doc);
+  let max = 0;
+  for (const id of [...idx.def.keys(), ...idx.ref.keys()]) if (/^\d+$/.test(id)) max = Math.max(max, Number(id));
+  for (const m of doc.matchAll(/\[\^(\d+)\]/g)) max = Math.max(max, Number(m[1]));
+  return String(max + 1);
+}
+
+/**
+ * 格子里的上标补上和 Obsidian 一样的 id、链接（#27 导出 PDF）：上标 id = fnref-编号[-第几次引用]-docId，
+ * 链接 = #fn-编号-docId（底下脚注列表那一条）。PDF 里没有脚本，只认这种真链接；阅读视图里 ↩ 也由 Obsidian 自己跳回来。
+ * start 是这张表在笔记里的第一行（0 起）：前面引用过几次，格子里的接着往后数
+ */
+export function anchorFootnotes(el: HTMLElement, idx: FootnoteIndex, start: number, docId: string): void {
+  const seen = new Map<string, number>();
+  for (const sup of Array.from(el.querySelectorAll<HTMLElement>(".ggt-cell .ggt-fn"))) {
+    const n = Number(sup.dataset.fn);
+    if (!Number.isFinite(n)) continue;
+    const id = sup.dataset.fnId;
+    let k = 0;
+    if (id !== undefined) {
+      if (!seen.has(id)) seen.set(id, (idx.occ.get(id) ?? []).filter((l) => l < start).length);
+      k = seen.get(id)!;
+      seen.set(id, k + 1);
+    }
+    const ref = `fnref-${n}${k ? `-${k}` : ""}-${docId}`;
+    sup.id = ref;
+    sup.setAttribute("data-footnote-id", ref);
+    sup.querySelector("a.footnote-link")?.setAttribute("href", `#fn-${n}-${docId}`);
+  }
 }

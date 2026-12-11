@@ -250,6 +250,11 @@ export function openFootnote(app: App, sourcePath: string, n: number, id: string
  * 就从笔记现在的原文里取定义（连同缩进的续行）、行内脚注取格子里的文字，渲染后放进浮窗。
  * 鼠标移进浮窗不收，离开上标和浮窗 300ms 后收
  */
+function pagePreviewOn(app: App): boolean {
+  const ip = (app as unknown as { internalPlugins?: { getEnabledPluginById?(id: string): unknown } }).internalPlugins;
+  return !!ip?.getEnabledPluginById?.("page-preview");
+}
+
 let fnPop: { el: HTMLElement; anchor: HTMLElement; comp: Component; timer: number } | null = null;
 function hideFootnote(): void {
   if (!fnPop) return;
@@ -258,7 +263,16 @@ function hideFootnote(): void {
   fnPop.el.remove();
   fnPop = null;
 }
-function footnotePopover(app: App, sourcePath: string, sup: HTMLElement | null): void {
+function footnotePopover(app: App, sourcePath: string, sup: HTMLElement | null, ev?: MouseEvent, hoverParent?: HoverParent): void {
+  // 有定义的脚注（[^1]）：交给 Obsidian 自己的脚注浮窗（#27 Bin-T），和正文里的一样能直接改定义、字号也一样。
+  // 「页面预览」核心插件关着时没有这个浮窗，用下面自己画的
+  const id = sup?.dataset.fnId;
+  if (sup && id && ev && hoverParent && pagePreviewOn(app)) {
+    hideFootnote();
+    ev.stopPropagation();
+    app.workspace.trigger("hover-link", { event: ev, source: "preview", hoverParent, targetEl: sup, linktext: `#[^${id}]`, sourcePath });
+    return;
+  }
   if (!sup) {
     if (fnPop) {
       const p = fnPop;
@@ -273,7 +287,6 @@ function footnotePopover(app: App, sourcePath: string, sup: HTMLElement | null):
   }
   hideFootnote();
   const n = Number(sup.dataset.fn);
-  const id = sup.dataset.fnId ?? null;
   const v = viewOf(app, sourcePath);
   const doc = sup.ownerDocument;
   const el = doc.body.createDiv({ cls: "popover hover-popover ggt-fn-pop" });
@@ -369,7 +382,7 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
           hideFootnote();
           openFootnote(app, sourcePath, n, id);
         },
-        hoverFootnote: (el) => footnotePopover(app, sourcePath, el),
+        hoverFootnote: (el, ev) => footnotePopover(app, sourcePath, el, ev, hoverParent),
         setIcon: (el, name) => setIcon(el, name),
         notice: (message) => new Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏

@@ -8,6 +8,7 @@ import { canPasteTableAt, gridToTable, insertTableAtSelection, pastedGrid, paste
 import { DEFAULT_SETTINGS, footnoteBackref, makeFactory, type TableHostFactory, type TableSettings } from "./obsidian/host";
 import { livePreviewTables } from "./obsidian/live-preview";
 import { readingProcessor } from "./obsidian/reading";
+import { patchInsertFootnote } from "./obsidian/insert-footnote";
 import { changeMasterPassword, forgetMasterPassword, keychain } from "./obsidian/secret";
 import type { SecretBox } from "./core/secret-box";
 import type { Diag } from "./core/diag";
@@ -194,6 +195,8 @@ export default class TablePlugin extends Plugin {
     }
     // 打开着的笔记重画一遍：已经渲染好的阅读视图不会自己再跑一遍后处理
     this.app.workspace.onLayoutReady(() => {
+      // 选中格子时「插入脚注」插进格子（#27）
+      this.register(patchInsertFootnote(this.app));
       this.refresh();
       // styles.css 没加载（手动安装漏了这个文件、同步盘没同步过来）时，表格下面会冒出一排按钮、每行很高（B站反馈）：提示一下
       const timer = window.setTimeout(() => {
