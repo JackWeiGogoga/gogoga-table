@@ -2,19 +2,55 @@
 
 **English** | [简体中文](https://github.com/JackWeiGogoga/gogoga-table/blob/main/README.zh-CN.md)
 
-**Website:** [obsidian.gogoga.top](https://obsidian.gogoga.top/en/plugins/gogoga-table/) — screenshots, features and downloads.
+Tables that look and feel like Notion or Feishu docs: click a cell to edit, color cells and resize columns in a click or a drag. **Files stay plain Markdown tables**, so they read fine without the plugin, on mobile and on GitHub.
 
-Tables that look and feel like Notion or Feishu docs: click a cell to edit, color cells and resize columns in a click or a drag. Files stay plain Markdown tables, so they read fine without the plugin, on mobile and on GitHub.
+![Click a cell and type to edit it, Tab to the next cell, drag a header edge to resize a column](https://raw.githubusercontent.com/JackWeiGogoga/gogoga-table/main/docs/readme/edit-en.gif)
 
-The interface follows Obsidian's language setting (English and Simplified Chinese). Works on desktop and mobile.
+**Website** [obsidian.gogoga.top](https://obsidian.gogoga.top/en/plugins/gogoga-table/) — screenshots and features · Interface in English or Simplified Chinese, following Obsidian · Desktop and mobile · Works as soon as it's on, no new syntax
+
+## Highlights
+
+### Move rows and columns with a drag
+
+Hover the first column or the header for a handle and drag it to reorder; plus buttons on the edges add a row or a column. Right-click a cell to insert, delete, align or color.
+
+![Dragging the last row to the top with its handle, then adding a row with the plus button on the bottom edge](https://raw.githubusercontent.com/JackWeiGogoga/gogoga-table/main/docs/readme/handles-en.gif)
+
+### Paste from Excel and friends
+
+Paste a table copied from Excel, Numbers, Google Sheets, Feishu or a web page into a note and it becomes a table; copy one out and it keeps its colors and widths in Word or Feishu.
+
+![Quotes copied from Excel pasted into a note become a table](https://raw.githubusercontent.com/JackWeiGogoga/gogoga-table/main/docs/readme/paste-en.gif)
+
+### A lightweight database
+
+Make a column a status, multi-select tags, a date, a number (thousands separators, currency) or a progress bar; calculated columns follow a formula, a total row adds things up, and any column sorts.
+
+![A budget table with multi-select tags, currency, a calculated column and a total row](https://raw.githubusercontent.com/JackWeiGogoga/gogoga-table/main/docs/readme/data-en.png)
+
+### Still plain Markdown
+
+What Markdown can't express (widths, colors, merges) goes in one comment line under the table. Without the plugin or in another editor the table still shows, so your content is never locked in.
+
+![The table as the plugin draws it on the left, and the same note's source on the right](https://raw.githubusercontent.com/JackWeiGogoga/gogoga-table/main/docs/readme/source-en.png)
+
+### And more
+
+- **Merge cells**: Every cell's text is kept; unmerge and it comes back
+- **Fill handle**: Drag a cell's corner to continue numbers, dates and numbering
+- **Three styles**: Default, minimal lines, three-line, with optional zebra stripes
+- **Big tables**: Sticky header, frozen first column, full screen, fold to the header
+- **Encrypted columns**: Locked with a master password; no plain text in the note
+- **Mobile**: Tap a cell to edit, with the table's own toolbar above the keyboard
 
 ## Install
 
-### Community plugins (recommended)
+**Community plugins (recommended)**
 
 Settings → Community plugins → turn off **Restricted mode** → **Browse**, search for **gogoga Table**, install it, then click **Enable**. Updates show up there too.
 
-### Manual install
+<details>
+<summary><b>Manual install</b></summary>
 
 For offline machines (such as a company network) or to pin a specific version:
 
@@ -25,15 +61,30 @@ For offline machines (such as a company network) or to pin a specific version:
 
 On phones, where moving files around is awkward, use the community plugins browser.
 
+</details>
+
 ## Usage
 
 It works as soon as it's on: Markdown tables in Live Preview and Reading view become gogoga tables, with no new syntax to learn.
+
+Every feature is described in detail below; open a category to read it.
+
+<details>
+<summary><b>Editing, selecting, copy and paste</b></summary>
 
 - **Edit**: click a cell to select it and just type to replace it; double-click or press Enter or Space to edit the existing text. While editing, Enter finishes and moves down, Shift+Enter adds a line break inside the cell, Tab / Shift+Tab move sideways, Esc saves and stops editing (⌘Z to undo). Tab in the last cell adds a row.
 - **Selected cell**: arrow keys move, Delete clears, ⌘Z / ⌘⇧Z undo and redo (same history as the editor). Moving up from the first row, down from the last, or pressing Esc puts the cursor back in the text around the table.
 - **Select a range**: drag across cells, Shift+click, or Shift+arrow keys. Color, align or clear (Delete) a whole range at once; right-click inside a range to act on all of it, and Esc goes back to a single cell.
 - **Copy and paste**: ⌘C / ⌘X copy the selected cells as tab-separated text (Excel, Numbers) plus a styled HTML table (backgrounds, text colors, bold, alignment, widths, merges) that keeps its look in Feishu, Word or email; pasting back into a gogoga table uses the Markdown source, so links and bold survive. ⌘V pastes tables copied from Excel, Feishu or web pages, tab-separated text, or Markdown table source, starting at the selected cell and adding rows and columns as needed; copy one cell and paste over a range to fill every cell. Copy at least two rows and two columns and paste into another note: colors, widths, merges and status columns come back as they were.
 - **Paste to create a table**: paste a table copied from Excel, WPS, Numbers, Feishu, Google Sheets or a web page into your note and it becomes a table, with the first row as the header and blank lines added around it. This only happens when the clipboard holds just a table (at least 2 rows and 2 columns); inside code blocks, math and frontmatter it pastes as plain text.
+- **While editing a cell**: ⌘B bold, ⌘I italic, ⌘U underline, ⌘⇧X strikethrough, ⌘⇧H highlight, ⌘K link; type `[[` for note links, `[[#` for headings in the current note, `[[note#` for headings in another note, and `#` for tags. Obsidian's editor shortcuts never touch the note around the table while you're in it.
+- Bold, links, `[[link\|alias]]`, tags and math render inside cells, and links open on click (Ctrl/Cmd-click for a new tab). Screenshots and copied images paste straight into a cell and are saved as attachments; images in cells are at most 320 px wide; double-click one to view it large, with zooming and dragging. Right-click an image in a cell for Copy image, open, rename, move, Delete image and more; right-click a link for the same link menu as in notes. Type `[[` (or 【【 with a Chinese input method) for link suggestions.
+
+</details>
+
+<details>
+<summary><b>Rows, columns, merging and styling</b></summary>
+
 - **Merge cells**: select a range and right-click → **Merge cells**; the merged cell shows all their text and nothing is lost; unmerging gives each cell its own text back. Right-click a merged cell → **Unmerge cells**. Inserting rows or columns inside a merged area grows it, deleting shrinks it.
 - **Add rows and columns**: hover the table for plus buttons on all four edges: right and bottom add a column / row at the end, left adds a column at the start, top adds a row below the header (in Markdown the header can only be the first row). The left and top ones don't show on phones.
 - **Row and column handles**: with the mouse in the first column, a row handle shows on that row's left edge; with the mouse in the header row, a column handle shows on that column's top edge. Drag a handle to reorder rows or columns (backgrounds, widths and merges move along); click it for the row / column menu: insert, move, color the whole row or column, delete; the column menu also has alignment (horizontal and vertical) and auto width.
@@ -41,26 +92,45 @@ It works as soon as it's on: Markdown tables in Live Preview and Reading view be
 - **Column width**: drag the right edge of a header cell; double-click it to go back to auto. To set an exact width, choose **Set column width…** in the column menu and enter a number of pixels (40–2000); with a selection spanning several columns, **Set column width…** in the right-click menu gives them all the same width.
 - **Backgrounds**: gray, red, orange, yellow, green, blue and purple, taken from your theme's colors and softened, so they work in light and dark mode.
 - **Fill handle**: drag the small square at the bottom-right of a selection to continue a series down or right: numbers count up, numbered text (Item 1), dates, weekdays and months continue, anything else is copied; hold ⌥ to always copy. Dragging past the edge adds rows or columns.
-- **Full screen**: hover a table and click the expand button in its top-right corner (or choose **View full screen**, the first item in the table menu) to open the table in a dialog nearly as large as the window (full screen on phones), free of the note's line width, so wide tables no longer need sideways scrolling. You can still edit it there (tables that are read-only in reading view stay read-only), and changes are written straight back to the note. Press Esc (it first leaves a cell you're editing), click × in the top-right corner or click outside the dialog to close.
 - **Table menu** (top-left corner): style for this table (Default, Minimal, Three-line), a **Zebra stripes** toggle (works with any style), row spacing and **Table text size**, align the whole table horizontally or vertically; **Header rows** 1 / 2 / 3 (extra header rows stick to the top together and are left out of sorting, totals and fill); **Fold table (header only)**; **First column as header**, and once it's on, **Freeze header column** (the first column stays put when scrolling sideways); distribute columns evenly, fit to page width, auto width for all columns, clear all colors; Copy whole table (pastes back into another note with its look) and Copy as Markdown table (plain GFM, without colors or other settings); indent / outdent (hang the whole table under the list item above, or move it out of the list); delete table.
 - **Table title and note**: **Title** / **Note** next to **Header rows** in the table menu add a plain line above the table (with an empty line in between) or below it, so they show without the plugin too. The title is bold and the note smaller and muted, in Live Preview, reading view and PDF export. A note can span several lines (press Enter at its end and keep writing); with **Center tables** on, the title and note line up with the table's borders. Click them again to delete the title or note. Only for tables at the top level of a note.
-- **Fold a table**: a folded table shows only its header and a "▸ Show N rows" bar, and stays folded when you reopen the note; click the bar to unfold. In Reading view, unfolding only opens it there and doesn't change the file.
-- **Sort**: from the column menu, A→Z or Z→A; numbers by value, dates by time, Chinese by pinyin, empty cells last; a total row stays put.
 - **Duplicate and insert many**: Duplicate row / column in the row and column menus; select several rows (or columns) and insert to add that many at once.
 - **Checkboxes**: `[ ]` or `[x]` in a cell becomes a clickable checkbox; Space toggles a selected one; right-click → Turn into checkbox.
 - **Text color**: the row of "A" swatches under the backgrounds in the right-click menu.
+
+</details>
+
+<details>
+<summary><b>Data: column types, formulas, totals, sorting</b></summary>
+
+- **Sort**: from the column menu, A→Z or Z→A; numbers by value, dates by time, Chinese by pinyin, empty cells last; a total row stays put.
 - **Calculated columns**: column menu → Make calculated column… and write a formula with other columns' names in braces, e.g. `{Price} * {Qty}` or `SUM({Jan},{Feb},{Mar})` (`+ − × ÷`, parentheses, `SUM`, `AVG`, `MIN`, `MAX`, `ROUND`). Each row is calculated and the result written into the cell; empty or non-numeric inputs leave the result empty. Type `{` to pick a column, the first row is previewed as you type, decimals can be Auto or 0–3. Calculated cells can't be edited by hand; renaming a header updates the formulas; click **ƒx** in the header to edit; "Stop calculating this column" keeps the last results.
 - **Total row**: column menu → Total → Sum, Average, Count, Max or Min adds a "Total" row at the bottom that updates as the data changes; new rows go above it. When columns use different kinds (average, max, count…), the row is renamed "Summary" and each number gets a small label saying how it was worked out (display only; the cell still holds just the number). Hovering a total cell also tells you.
 - **Column types**: column menu → Column type offers Status (single select), Multi-select tags, Date, Number and Progress bar. Status and tag values become colored labels, existing values are offered while editing, new ones get a color, and you can recolor them from the right-click menu; date cells open a calendar and can be written as `2026-11-17`, `2026/11/17` or a daily note link; number columns apply thousands separators, percent, currency and decimals; progress columns draw `60%` or `3/5` as a bar. Cells always stay plain text (except in encrypted columns).
 - **Encrypted columns**: set the column type to Encrypted and its cells store text encrypted with a master password (the same format as Meld Encrypt's inline encryption, so either can decrypt it); your notes never contain the plain text. Enter the master password once per Obsidian session; cells show ••••••, the eye button shows a cell and the copy button copies it (the clipboard is cleared after 30 seconds). Encrypted columns lock again after a while, or right away from the command palette; the master password can come from Obsidian's keychain, and Change master password re-encrypts the whole vault with a new one. You can also encrypt individual cells in regular columns from the right-click menu. If you forget the master password, the content can't be recovered.
-- **While editing a cell**: ⌘B bold, ⌘I italic, ⌘U underline, ⌘⇧X strikethrough, ⌘⇧H highlight, ⌘K link; type `[[` for note links, `[[#` for headings in the current note, `[[note#` for headings in another note, and `#` for tags. Obsidian's editor shortcuts never touch the note around the table while you're in it.
-- **Commands**: Insert table (pick the size on a grid; in the command palette choose **gogoga Table: Insert table** — the plain **Insert table** without the plugin name is Obsidian's own and has no size picker), Convert selected text (CSV or tab-separated) to table, and row/column insert, duplicate, delete, sort, merge, align and more, all in the command palette and bindable to hotkeys.
+
+</details>
+
+<details>
+<summary><b>Big tables: full screen, folding, sticky header, search</b></summary>
+
+- **Full screen**: hover a table and click the expand button in its top-right corner (or choose **View full screen**, the first item in the table menu) to open the table in a dialog nearly as large as the window (full screen on phones), free of the note's line width, so wide tables no longer need sideways scrolling. You can still edit it there (tables that are read-only in reading view stay read-only), and changes are written straight back to the note. Press Esc (it first leaves a cell you're editing), click × in the top-right corner or click outside the dialog to close.
+- **Fold a table**: a folded table shows only its header and a "▸ Show N rows" bar, and stays folded when you reopen the note; click the bar to unfold. In Reading view, unfolding only opens it there and doesn't change the file.
 - **Long and wide tables**: the header sticks to the top as you scroll down, and a soft shadow on either side shows when a wide table can scroll sideways; when a long, wide table's own scrollbar is below the screen, a horizontal scrollbar floats at the bottom of the view so you don't have to scroll to the end first, and middle-click autoscroll works. Drag a column wider than the page and the table keeps that width and scrolls sideways, even with **Scale column widths to fit** on; drag it back within the page, or use Fit to page width, and it scales again.
 - **Search**: when Find in file, global search or Omnisearch jumps into a table, the match in the cell gets an outline and is scrolled into view; a folded table unfolds right there.
-- **Mobile**: tap a cell to edit, long-press for the menu, swipe to scroll as usual; after tapping a cell its row and column handles appear, and you can drag them with a finger. A tapped cell also gets a round handle on its column's right edge: drag it sideways to resize the column, double-tap for auto width. While editing a cell, a table toolbar sits above the keyboard: Done, Undo, Redo, bold, italic, strikethrough, highlight, Insert link, Checkbox, New line in cell, Previous cell, Next cell.
-- Bold, links, `[[link\|alias]]`, tags and math render inside cells, and links open on click (Ctrl/Cmd-click for a new tab). Screenshots and copied images paste straight into a cell and are saved as attachments; images in cells are at most 320 px wide; double-click one to view it large, with zooming and dragging. Right-click an image in a cell for Copy image, open, rename, move, Delete image and more; right-click a link for the same link menu as in notes. Type `[[` (or 【【 with a Chinese input method) for link suggestions.
 
-## Settings
+</details>
+
+<details>
+<summary><b>Commands and mobile</b></summary>
+
+- **Commands**: Insert table (pick the size on a grid; in the command palette choose **gogoga Table: Insert table** — the plain **Insert table** without the plugin name is Obsidian's own and has no size picker), Convert selected text (CSV or tab-separated) to table, and row/column insert, duplicate, delete, sort, merge, align and more, all in the command palette and bindable to hotkeys.
+- **Mobile**: tap a cell to edit, long-press for the menu, swipe to scroll as usual; after tapping a cell its row and column handles appear, and you can drag them with a finger. A tapped cell also gets a round handle on its column's right edge: drag it sideways to resize the column, double-tap for auto width. While editing a cell, a table toolbar sits above the keyboard: Done, Undo, Redo, bold, italic, strikethrough, highlight, Insert link, Checkbox, New line in cell, Previous cell, Next cell.
+
+</details>
+
+<details>
+<summary><b>Settings</b></summary>
 
 - **Enhance Markdown tables** (on by default): turn off to go back to Obsidian's own tables.
 - **Style**: Default (Notion-like: square corners, faint lines, a light header), Minimal, Three-line.
@@ -75,7 +145,10 @@ It works as soon as it's on: Markdown tables in Live Preview and Reading view be
 - **Read-only tables in Reading view** (on by default): tables are view-only in Reading view, like the rest of it; turn off to edit tables there too.
 - **Crosshair highlight**, **Show formatting while editing a cell**, **Format bar when selecting text in a cell**: see their descriptions in the settings tab.
 
-## What's stored in your notes
+</details>
+
+<details>
+<summary><b>What's stored in your notes</b></summary>
 
 The table is a standard GFM table, with alignment in the standard `:---:` form. Column widths, colors, merged cells and other settings, which Markdown can't express, go in one HTML comment right below the table:
 
@@ -115,15 +188,18 @@ What the keys in the comment mean:
 
 Entries with the wrong type or an unknown color name are ignored; unknown keys are kept as they are. For each key's values, examples, and how rich text inside cells is stored, see [skills/gogoga-table/SKILL.md](skills/gogoga-table/SKILL.md), which you can also hand to an AI assistant to write tables for you.
 
-## Performance
+</details>
 
-### Summary
+<details>
+<summary><b>Performance</b></summary>
+
+#### Summary
 
 - **Tables up to a few hundred rows (a few thousand cells) are smooth**: on 200 rows × 10 columns (2,000 cells), everything takes under 0.3 s, and selecting a cell or pressing an arrow key takes about 20 ms.
 - **Tables with tens of thousands of cells open, scroll, select and take cell edits fine, but structural changes are slow**: on 1,000 rows × 20 columns (20,000 cells), opening takes about 0.4 s, selecting about 0.15 s and editing a cell about 0.1 s; inserting a row, sorting or undoing takes 0.5–10 s. Most of that is Obsidian's own native table, which is just as slow without this plugin (see "Bottlenecks" below).
 - **Recommendation**: keep a table to a few thousand cells. For more data, split it into several tables, or use Obsidian Bases or a CSV file.
 
-### Stress test results
+#### Stress test results
 
 Measured in Obsidian 1.15 (macOS, Apple Silicon) with real mouse and keyboard events, from the input event to the next painted frame.
 
@@ -158,7 +234,7 @@ In 0.4.0 and earlier, the same 1,000 × 20 table took 1.6 s to open, 2.4 s to sw
 
 The table processing itself is fast: on 2,000 rows × 20 columns, parsing, writing back, inserting, moving and sorting each take a few milliseconds, and finding every table in a note with 200 tables takes about 3 ms.
 
-### Bottlenecks and limits
+#### Bottlenecks and limits
 
 1. **Obsidian's own native table (the main reason edits are slow).** In Live Preview, Obsidian builds its own table object for every table, even when this plugin's table covers it and it is never shown. When the table text changes:
    - If every change falls inside a single cell, it updates only those cells. (Cell edits in this plugin write back only the changed characters, so they take this path.)
@@ -168,18 +244,23 @@ The table processing itself is fast: on 2,000 rows × 20 columns, parsing, writi
 2. **Selecting and arrow keys take about 0.1 s in big tables.** Selecting a cell makes the browser lay out and repaint the whole table, which alone takes tens of milliseconds on 20,000 cells. The hidden input that receives typing has to move into the selected cell, so that the IME candidate window shows up in the right place, and that move triggers a relayout of the whole table.
 3. **Every row is drawn.** There's no rendering of only the visible rows, so bigger tables take longer to open and to switch views, roughly 20 ms per 1,000 cells. The same goes for Reading view.
 
-### Running the stress tests
+#### Running the stress tests
 
 - The processing stress test is `scripts/tests/perf.test.ts`. It runs with `npm test` (and in CI), with generous limits that only catch changes that make things several times slower.
 - The UI stress test (`t_perf.py`) lives in the e2e scripts outside this repository and runs inside Obsidian. It prints the timing table above, and turns the plugin off to time Obsidian's native table on the same note for comparison.
 
-## Current scope
+</details>
+
+<details>
+<summary><b>Current scope</b></summary>
 
 - An Advanced Tables formula comment (`<!-- TBLFM -->`) or a block id (`^id`) under a table is kept as is, with our comment after it, so formulas and block references keep working.
 - Tables at the start of a line, and tables indented under a list item (right after the item or after one blank line, every row with the same indentation). Tables in regular blockquotes (lines starting with `>`) work too, including nested blockquotes and blockquotes in lists: every line needs the same `>` prefix, and if there is text above the table in the blockquote, put an empty line (a single `>`) between them. Tables in callouts work the same way. Tables in code blocks, and indented text outside lists, are left to Obsidian.
 - A table directly after a paragraph (no blank line in between) is left to Obsidian.
 - When exporting to PDF, or exporting a note to an image with the Export Image plugin, tables look the same as in the note (read-only).
 - Items other plugins add to the right-click menu (such as adjustable-media's "Wrap in a layout") are merged into the table's own menu, at the end, instead of a second menu popping up.
+
+</details>
 
 ## Diagnostics and privacy
 
@@ -194,7 +275,7 @@ gogoga Mind Map and gogoga Table share the same records and switches.
 
 ## Community
 
-Bugs and feature requests: please open an [issue](https://github.com/JackWeiGogoga/gogoga-table/issues) with a screenshot or recording and the version. Chinese-speaking users can also join the WeChat group: add `JackWeiGogoga` with the note “gogoga”, or scan the QR code on the [community page](https://obsidian.gogoga.top/en/community/).
+Bugs and feature requests: please open an [issue](https://github.com/JackWeiGogoga/gogoga-table/issues) with a screenshot or recording and the version. Usage questions are welcome in [GitHub Discussions](https://github.com/JackWeiGogoga/gogoga-site/discussions/categories/q-a). Chinese-speaking users can also join the WeChat group: add `JackWeiGogoga` with the note “gogoga”, or scan the QR code on the [community page](https://obsidian.gogoga.top/en/community/).
 
 ## License
 
