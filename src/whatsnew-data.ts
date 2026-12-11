@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.50.0",
+  "date": "2026-12-11",
+  "zh": "### 改进\n- 粘贴带图片、带合并单元格的表格（GitHub #36）：从 Excel、飞书、网页复制的表格，图片不再丢——网上的图写成 `![](网址)`，嵌在网页里或电脑上的图存成附件（装了 gogoga Image 时按它的命名和压缩设置存）；原表里合并的单元格贴过来也是合并的。粘进已有表格、在正文里粘成新表格都一样。",
+  "en": "### Improved\n- Pasting tables with images and merged cells (GitHub #36): tables copied from Excel, Feishu or web pages keep their images — web images become `![](url)`, and images embedded in the page or stored on your computer are saved as attachments (using gogoga Image's naming and compression when it is installed). Merged cells in the source stay merged. Works both when pasting into a table and when pasting a new table into a note."
+ },
+ {
   "version": "0.49.0",
   "date": "2026-12-11",
   "zh": "### 新增\n- 表格里也能用「插入脚注」了（GitHub #27）：选中格子后执行这条命令（命令面板、你设的快捷键、手机工具栏都行），`[^1]` 插进这一格——正在编辑就插在光标处，否则插在上次编辑时光标停的位置。脚注定义自动补在笔记最后，并弹出脚注浮窗，直接接着写定义，和正文里一样。\n\n### 改进\n- 表格里的脚注悬停时，弹出的是 Obsidian 自己的脚注浮窗（GitHub #27）：字号和正文脚注一样偏小，点进去就能直接改脚注定义，编辑和阅读视图都可以。行内脚注 `^[…]` 仍是只看的浮窗，字号也改成一样。\n\n### 修复\n- 导出 PDF 后，表格里的脚注能跳到文末的脚注，文末的 ↩ 也能跳回表格（GitHub #27）。以前只有正文里的脚注能互相跳。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-07",
   "zh": "### 新增\n- 设置「表头文字加粗」（默认开）：关掉后表头行和设成表头的第一列用常规字重，表头底色照旧；在表头里自己加了粗体的字还是粗的（用户反馈）。\n\n### 变更\n- 装了 gogoga Image 并开着它的「接管粘贴」时，在表格格子里粘贴的图片按 gogoga Image 的文件名模板、格式和文件夹保存，不再叫「Pasted image …」。需要 gogoga Image 0.10.0 及以上（用户反馈）。",
   "en": "### Added\n- **Bold header text** setting (on by default). Turn it off for regular-weight text in header rows and in a first column set as a header; the header background stays, and text you made bold yourself stays bold (user feedback).\n\n### Changed\n- With gogoga Image installed and its paste handling on, images pasted into table cells are saved with gogoga Image's file name template, format and folder instead of \"Pasted image …\". Needs gogoga Image 0.10.0 or later (user feedback)."
- },
- {
-  "version": "0.41.0",
-  "date": "2026-12-07",
-  "zh": "### 新增\n- 表标题和表注（用户反馈）。表格菜单「表头行数」后面点「表标题」在表格上面加一行（中间空一行），点「表注」在表格下面加一行，选中占位文字直接打字换掉。都是笔记里的普通一行字，关掉插件、用别的软件打开也看得到。实时预览、阅读视图和导出 PDF 里标题加粗、表注是小一号的灰字。像普通文字一样改；再点一下「表标题」「表注」就连同那一行删掉。只管顶格的表格（列表、引用、callout 里的不管）。那一行被删掉或换成别的段落时，那段字不会被当成标题、表注，去掉时也不会删它。",
-  "en": "### Added\n- Table titles and notes (user feedback). In the table menu, next to **Header rows**, click **Title** to put a line above the table (with an empty line in between) or **Note** to put one right below it; type over the selected placeholder. Both are plain lines in your note, so they still show without the plugin or in other apps. The title is shown in bold and the note in smaller, muted text in Live Preview, reading view and PDF export. Edit them like any text; click **Title** / **Note** again to delete that line. Only tables at the top level of a note (not in lists, quotes or callouts). If the line is deleted or replaced by other text, that text is never treated as a title or note, and removing never deletes it."
  }
 ];
