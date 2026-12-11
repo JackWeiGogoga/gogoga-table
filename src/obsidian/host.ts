@@ -2,7 +2,7 @@
 
 import { headingCandidates, rankLinkTargets } from "../core/link-rank";
 import { type ColorMemory, pushRecent } from "../core/color-palette";
-import { type App, Component, type HoverParent, Keymap, MarkdownRenderer, MarkdownView, Menu, Notice, requestUrl, setIcon, stripHeadingForLink, type TFile } from "obsidian";
+import { type App, Component, type HoverParent, Keymap, MarkdownRenderer, MarkdownView, Menu, Notice, Platform, requestUrl, setIcon, stripHeadingForLink, type TFile } from "obsidian";
 import { footnoteDef, footnoteIndex, type FootnoteIndex, hasFootnote, markFootnotes } from "./footnote";
 import type { EditorHost, MenuItem, TableEditor } from "../editor/editor";
 import { t } from "../editor/i18n";
@@ -349,6 +349,42 @@ export function footnoteBackref(ev: MouseEvent): void {
 }
 
 /** 本地时间的 YYYYMMDDHHmmss（和 Obsidian 粘贴图片的文件名一样） */
+/**
+ * 粘贴的图片存起来，返回嵌入链接：装了 gogoga Image 并开着「接管粘贴」时按它的命名模板、格式、文件夹存（B 站反馈：粘到表格里的图没改名），
+ * 否则按 Obsidian 的附件设置存，名字和 Obsidian 自己粘贴的一样
+ */
+export async function saveClipImage(app: App, file: File, sourcePath: string): Promise<string | null> {
+  const image = (app as unknown as { plugins?: { plugins?: Record<string, { api?: { savePasted?: (f: File, p: string) => Promise<string | null> } }> } }).plugins?.plugins?.["gogoga-image"];
+  const viaImage = await image?.api?.savePasted?.(file, sourcePath).catch(() => null);
+  if (viaImage) return viaImage;
+  try {
+    const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
+    const name = file.name && file.name !== "image.png" ? file.name : `Pasted image ${stamp()}.${ext}`;
+    const path = await app.fileManager.getAvailablePathForAttachment(name, sourcePath);
+    const saved = await app.vault.createBinary(path, await file.arrayBuffer());
+    return `![[${app.metadataCache.fileToLinktext(saved, sourcePath)}]]`;
+  } catch (e) {
+    new Notice((e as Error).message);
+    return null;
+  }
+}
+
+/** file:///… → Obsidian 的资源地址（app://…），网页里直接用 file:// 读不了；手机上没有这种文件，返回 null */
+export function localUrl(fileUrl: string): string | null {
+  if (!Platform.isDesktopApp) return null;
+  let path: string;
+  try {
+    path = decodeURIComponent(new URL(fileUrl).pathname);
+  } catch {
+    return null;
+  }
+  // Windows：file:///C:/… 的 pathname 是 /C:/…
+  if (/^\/[A-Za-z]:\//.test(path)) path = path.slice(1);
+  const enc = encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F");
+  const prefix = Platform.resourcePathPrefix;
+  return prefix.endsWith("/") && enc.startsWith("/") ? prefix + enc.slice(1) : prefix + enc;
+}
+
 function stamp(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
@@ -445,23 +481,9 @@ export function makeFactory(app: App, settings: () => TableSettings, persist: ()
             return menu;
           };
         },
-        // 粘贴的图片按 Obsidian 的附件设置存，名字和 Obsidian 自己粘贴的一样
-        saveImage: async (file) => {
-          // 装了 gogoga Image 并开着「接管粘贴」：按它的命名模板、格式、文件夹存（B 站反馈：粘到表格里的图没改名）
-          const image = (app as unknown as { plugins?: { plugins?: Record<string, { api?: { savePasted?: (f: File, p: string) => Promise<string | null> } }> } }).plugins?.plugins?.["gogoga-image"];
-          const viaImage = await image?.api?.savePasted?.(file, sourcePath).catch(() => null);
-          if (viaImage) return viaImage;
-          try {
-            const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
-            const name = file.name && file.name !== "image.png" ? file.name : `Pasted image ${stamp()}.${ext}`;
-            const path = await app.fileManager.getAvailablePathForAttachment(name, sourcePath);
-            const saved = await app.vault.createBinary(path, await file.arrayBuffer());
-            return `![[${app.metadataCache.fileToLinktext(saved, sourcePath)}]]`;
-          } catch (e) {
-            new Notice((e as Error).message);
-            return null;
-          }
-        },
+        // 粘贴的图片：见 saveClipImage
+        saveImage: (file) => saveClipImage(app, file, sourcePath),
+        localUrl,
         richEdit: () => settings().richEdit,
         smartDate: () => settings().smartDate,
         secrets: () => secrets,

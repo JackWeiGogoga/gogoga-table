@@ -4,7 +4,9 @@ import { setLanguage, t } from "./editor/i18n";
 import { activeTableEditor, TABLE_COMMANDS } from "./editor/editor";
 import { emptyTable, serializeTable } from "./core/table";
 import { GridModal, insertTableText, textToTable } from "./obsidian/insert";
-import { canPasteTableAt, gridToTable, insertTableAtSelection, pastedGrid, pastedSource } from "./obsidian/paste";
+import { canPasteTableAt, clipToTable, insertTableAtSelection, pastedGrid, pastedSource } from "./obsidian/paste";
+import { fillImages, imageSrcToFile } from "./editor/editor";
+import { localUrl, saveClipImage } from "./obsidian/host";
 import { DEFAULT_SETTINGS, footnoteBackref, makeFactory, type TableHostFactory, type TableSettings } from "./obsidian/host";
 import { livePreviewTables } from "./obsidian/live-preview";
 import { readingProcessor } from "./obsidian/reading";
@@ -142,15 +144,26 @@ export default class TablePlugin extends Plugin {
     });
     // 正文里粘贴 Excel、网页上的表格：直接生成表格（#1）。表格里面的粘贴由表格自己处理，不会走到这里
     this.registerEvent(
-      this.app.workspace.on("editor-paste", (evt, editor) => {
+      this.app.workspace.on("editor-paste", (evt, editor, info) => {
         if (evt.defaultPrevented || !this.settings.enabled || !evt.clipboardData) return;
         // 从我们的表格复制来的：表格连同颜色、列宽、合并原样贴上（#8）
         const source = pastedSource(evt.clipboardData);
-        const grid = source ? null : pastedGrid(evt.clipboardData, activeDocument);
-        const lines = source ?? (grid ? serializeTable(gridToTable(grid)) : null);
-        if (!lines || !canPasteTableAt(editor)) return;
+        const clip = source ? null : pastedGrid(evt.clipboardData, activeDocument);
+        if (!(source ?? clip) || !canPasteTableAt(editor)) return;
         evt.preventDefault();
-        insertTableAtSelection(editor, lines);
+        if (source) return insertTableAtSelection(editor, source);
+        if (!clip) return;
+        // 表里有嵌在网页里、在电脑上的图（#36）：先存成附件，再插表
+        if (!clip.images.length) return insertTableAtSelection(editor, serializeTable(clipToTable(clip)));
+        const sourcePath = info.file?.path ?? "";
+        void (async () => {
+          const links: (string | null)[] = [];
+          for (const src of clip.images) {
+            const file = await imageSrcToFile(src, localUrl);
+            links.push(file && sourcePath ? await saveClipImage(this.app, file, sourcePath) : null);
+          }
+          insertTableAtSelection(editor, serializeTable(clipToTable({ ...clip, grid: fillImages(clip.grid, clip.images, links) })));
+        })();
       }),
     );
     // 加密列：马上锁上（忘掉主密码和解开的内容）

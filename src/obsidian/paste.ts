@@ -10,7 +10,8 @@ import { syntaxTree } from "@codemirror/language";
 import { fromTSV, sourceFromHTML } from "../core/clipboard";
 import { findTables } from "../core/find";
 import { emptyTable, parseMetaLine, parseTable, type Table } from "../core/table";
-import { gridFromClipboard } from "../editor/editor";
+import { type ClipTable, tableFromClipboard } from "../editor/editor";
+import { mergeCells } from "../core/ops";
 
 const squash = (s: string) => s.replace(/\s+/g, "");
 
@@ -24,8 +25,8 @@ export function isTsvTable(text: string): boolean {
   return !rows.every((r) => r[0] === "");
 }
 
-/** 剪贴板里是不是一张表；是就返回各格文字，不是返回 null（交给 Obsidian 照常粘贴） */
-export function pastedGrid(data: DataTransfer, doc: Document): string[][] | null {
+/** 剪贴板里是不是一张表；是就返回各格文字、合并、要另存的图（#36），不是返回 null（交给 Obsidian 照常粘贴） */
+export function pastedGrid(data: DataTransfer, doc: Document): ClipTable | null {
   const html = data.getData("text/html");
   const text = data.getData("text/plain");
   let ok = isTsvTable(text);
@@ -36,10 +37,18 @@ export function pastedGrid(data: DataTransfer, doc: Document): string[][] | null
     ok = tables.length === 1 && squash(body.textContent ?? "") === squash(tables[0].textContent ?? "");
   }
   if (!ok) return null;
-  const grid = gridFromClipboard(data, doc);
+  const clip = tableFromClipboard(data, doc, true);
+  const grid = clip?.grid;
   if (!grid || grid.length < 2) return null;
   const width = Math.max(...grid.map((r) => r.length));
-  return width >= 2 ? grid : null;
+  return width >= 2 ? clip : null;
+}
+
+/** 剪贴板表格 → 表：第一行当表头，合并照搬 */
+export function clipToTable(clip: ClipTable): Table {
+  let t = gridToTable(clip.grid);
+  for (const m of clip.merges) t = mergeCells(t, m);
+  return t;
 }
 
 /**
