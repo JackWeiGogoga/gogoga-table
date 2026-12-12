@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.50.2",
+  "date": "2026-12-12",
+  "zh": "### 修复\n- 格子里一整行只有 `#`、`-`、`*`、`+`、`>`、`1.`、`---` 这类符号时显示不出来（成了空标题、只剩圆点的列表、空引用或分隔线）：现在和 Obsidian 自己的表格一样原样显示。只改显示，笔记里不加转义。",
+  "en": "### Fixed\n- A cell line holding only `#`, `-`, `*`, `+`, `>`, `1.`, `---` and the like showed up blank (an empty heading, a bare bullet, an empty quote or a rule). It now shows the characters as typed, like Obsidian's own tables. Display only; nothing is escaped in your notes."
+ },
+ {
   "version": "0.50.1",
   "date": "2026-12-12",
   "zh": "### 修复\n- 窄屏上「列宽按比例缩放」把日期列压得比日期还窄，日期伸进右边的格子（手机竖屏最明显）：日期这类不换行的列现在至少留够放下内容的宽度，其余列再按比例分。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-09",
   "zh": "### 新增\n- 卡片视图（[#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)）：表格的每一行画成一张卡片，列很多、很长的表格方便快速浏览。整表菜单顶上那排图标里点「卡片视图」进入，卡片右上角的按钮可以搜索、改卡片设置、切回表格。\n  - 第一列当标题，后面默认显示 3 列，空的不显示；在「卡片设置」里勾选要显示的列。图片列自动当封面，也可以换一列或者不要封面。\n  - 卡片按面板宽度自动排，一行几张随宽度变；卡片最小宽度可以选 180、240、320，也可以自己填。\n  - 有上下合并格子的列（比如按组合并的第一列）不在卡片里显示；合计行不出卡片。\n  - 卡片只能看，要改的话切回表格。阅读视图、导出 PDF 里也显示成卡片；在阅读视图里切到表格只影响当前页面，不改笔记。\n  - 设置存在表格下面那行注释里（`\"view\":\"card\"`），没装插件时还是普通表格。",
   "en": "### Added\n- Card view ([#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)): each row of the table becomes a card, so long tables with many columns are easier to skim. Turn it on with \"Card view\" in the row of icons at the top of the table menu; the buttons at the top right of the cards let you search, change card settings and switch back to the table.\n  - The first column is the card title, followed by the next 3 columns by default; empty values are left out. Pick the columns to show under \"Card settings\". An image column becomes the cover automatically, and you can choose another column or no cover.\n  - Cards fill the width of the pane, and the number per row follows the width. The minimum card width can be 180, 240 or 320 px, or any value you enter.\n  - Columns with vertically merged cells (such as a first column merged into groups) are left off the cards, and so is the total row.\n  - Cards are read-only; switch back to the table to edit. Reading view and PDF export show cards too. Switching to the table in reading view only affects that view and leaves the note unchanged.\n  - The setting is stored in the comment below the table (`\"view\":\"card\"`), so without the plugin the table looks like a normal table."
- },
- {
-  "version": "0.43.0",
-  "date": "2026-12-07",
-  "zh": "### 新增\n- 表注可以写多行（用户反馈）：表格下面紧挨着的一整段都算表注，不用再手写 `<br>`，在表注末尾回车接着写就行；空一行再写就是普通正文。去掉表注时整段一起删。老笔记里表注下面紧贴着别的字的，照旧只把第一行当表注。\n\n### 变更\n- 开了「表格居中」时，表标题、表注跟着表格的左右边框对齐，不再贴着页面左边；长的表注在表格右边框处换行（用户反馈）。实时预览、阅读视图都一样，拖列宽、改窗口宽度后也跟着变。\n\n### 修复\n- 在实时预览里改了列宽、标签颜色后，阅读视图还显示改之前的列宽和颜色（标签会被截掉），要重新打开笔记才对（[#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)）。\n- 格子里换行后在行首打的空格，显示时被吞掉了；现在照原样显示（用户反馈）。列表、引用、代码里的缩进不受影响。",
-  "en": "### Added\n- Table notes can span several lines (user feedback). The note is now the whole paragraph right below the table, so instead of typing `<br>` you can press Enter at the end of the note and keep writing; an empty line starts ordinary text again. Removing the note removes all of its lines. Older notes with text right below them keep treating only the first line as the note.\n\n### Changed\n- With **Center tables** on, the table title and note line up with the table's left and right borders instead of the page edge, and long notes wrap at the table's right border (user feedback). This works in Live Preview and reading view, and follows the table when you resize columns or the window.\n\n### Fixed\n- After changing column widths or label colors in Live Preview, reading view kept showing the old widths and colors until the note was reopened, so labels could be cut off ([#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)).\n- Spaces at the start of a line inside a cell (after a line break) were dropped when the cell was displayed; they now show as typed (user feedback). List items, quotes and code keep their usual indentation."
  }
 ];
