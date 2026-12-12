@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.50.1",
+  "date": "2026-12-12",
+  "zh": "### 修复\n- 窄屏上「列宽按比例缩放」把日期列压得比日期还窄，日期伸进右边的格子（手机竖屏最明显）：日期这类不换行的列现在至少留够放下内容的宽度，其余列再按比例分。",
+  "en": "### Fixed\n- On narrow screens, \"Scale column widths to fit\" squeezed date columns narrower than the dates, so the dates ran into the next cell (most visible on phones in portrait). Columns that don't wrap, like dates, now keep enough width for their content; the other columns share the rest proportionally."
+ },
+ {
   "version": "0.50.0",
   "date": "2026-12-11",
   "zh": "### 改进\n- 粘贴带图片、带合并单元格的表格（GitHub #36）：从 Excel、飞书、网页复制的表格，图片不再丢——网上的图写成 `![](网址)`，嵌在网页里或电脑上的图存成附件（装了 gogoga Image 时按它的命名和压缩设置存）；原表里合并的单元格贴过来也是合并的。粘进已有表格、在正文里粘成新表格都一样。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-07",
   "zh": "### 新增\n- 表注可以写多行（用户反馈）：表格下面紧挨着的一整段都算表注，不用再手写 `<br>`，在表注末尾回车接着写就行；空一行再写就是普通正文。去掉表注时整段一起删。老笔记里表注下面紧贴着别的字的，照旧只把第一行当表注。\n\n### 变更\n- 开了「表格居中」时，表标题、表注跟着表格的左右边框对齐，不再贴着页面左边；长的表注在表格右边框处换行（用户反馈）。实时预览、阅读视图都一样，拖列宽、改窗口宽度后也跟着变。\n\n### 修复\n- 在实时预览里改了列宽、标签颜色后，阅读视图还显示改之前的列宽和颜色（标签会被截掉），要重新打开笔记才对（[#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)）。\n- 格子里换行后在行首打的空格，显示时被吞掉了；现在照原样显示（用户反馈）。列表、引用、代码里的缩进不受影响。",
   "en": "### Added\n- Table notes can span several lines (user feedback). The note is now the whole paragraph right below the table, so instead of typing `<br>` you can press Enter at the end of the note and keep writing; an empty line starts ordinary text again. Removing the note removes all of its lines. Older notes with text right below them keep treating only the first line as the note.\n\n### Changed\n- With **Center tables** on, the table title and note line up with the table's left and right borders instead of the page edge, and long notes wrap at the table's right border (user feedback). This works in Live Preview and reading view, and follows the table when you resize columns or the window.\n\n### Fixed\n- After changing column widths or label colors in Live Preview, reading view kept showing the old widths and colors until the note was reopened, so labels could be cut off ([#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)).\n- Spaces at the start of a line inside a cell (after a line break) were dropped when the cell was displayed; they now show as typed (user feedback). List items, quotes and code keep their usual indentation."
- },
- {
-  "version": "0.42.0",
-  "date": "2026-12-07",
-  "zh": "### 新增\n- 设置「表头文字加粗」（默认开）：关掉后表头行和设成表头的第一列用常规字重，表头底色照旧；在表头里自己加了粗体的字还是粗的（用户反馈）。\n\n### 变更\n- 装了 gogoga Image 并开着它的「接管粘贴」时，在表格格子里粘贴的图片按 gogoga Image 的文件名模板、格式和文件夹保存，不再叫「Pasted image …」。需要 gogoga Image 0.10.0 及以上（用户反馈）。",
-  "en": "### Added\n- **Bold header text** setting (on by default). Turn it off for regular-weight text in header rows and in a first column set as a header; the header background stays, and text you made bold yourself stays bold (user feedback).\n\n### Changed\n- With gogoga Image installed and its paste handling on, images pasted into table cells are saved with gogoga Image's file name template, format and folder instead of \"Pasted image …\". Needs gogoga Image 0.10.0 or later (user feedback)."
  }
 ];
