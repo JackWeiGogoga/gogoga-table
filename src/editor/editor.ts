@@ -279,6 +279,32 @@ export function keepBlankLines(md: string): string {
     .join("\n");
 }
 
+/** 一整行只有：标题井号、列表符号、引用符号、编号、分隔线（--- *** ___，可带空格）、=== */
+const LONE_LINE = /^(#{1,6}|[-*+]|>+|\d+[.)]|([-*_])(\s*\2){1,}|=+)$/;
+const LONE_RE = /(^|\n)\s*(#{1,6}|[-*+]|>+|\d+[.)]|([-*_])(\s*\3){1,}|=+)\s*($|\n)/;
+
+/**
+ * 格子里一整行只有 # - * + > 1. --- 这类符号时，按 Markdown 会变成空标题、空列表项（只剩圆点）、空引用、分隔线，看起来字丢了
+ * （B 站 你要相信光哑）。Obsidian 自己的表格格子只按行内渲染，这些符号原样显示：渲染前给它们加反斜杠，只改显示，不改文件
+ */
+export function literalMarkers(md: string): string {
+  if (!LONE_RE.test(md)) return md;
+  let fence = false;
+  return md
+    .split("\n")
+    .map((l) => {
+      const mark = /^\s*(```|~~~)/.test(l);
+      if (mark) fence = !fence;
+      if (mark || fence) return l;
+      const m = /^(\s*)(\S.*?)\s*$/.exec(l);
+      if (!m || !LONE_LINE.test(m[2])) return l;
+      // 1. / 1) 转义后面的点或括号；别的转义第一个符号
+      const num = /^(\d+)([.)])$/.exec(m[2]);
+      return num ? `${m[1]}${num[1]}\\${num[2]}` : `${m[1]}\\${m[2]}`;
+    })
+    .join("\n");
+}
+
 /**
  * 格子里的换行（文件里是 <br>）渲染时都要分行，和官方表格一样。Obsidian 开着「严格换行」时，单个换行渲染出来不分行，
  * 几行会连在一起（B 站 银色优雅kxkx）。渲染前在行尾加两个空格，变成 Markdown 的强制换行：开没开这个设置都只分一行
@@ -1804,7 +1830,7 @@ export class TableEditor {
         if (box.checked) wrapCheckedLine(span, below);
       };
       if (this.host.renderMarkdown) {
-        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(rest))));
+        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(rest)))));
         if (p) void p.then(done, done);
         else done();
       } else {
@@ -1817,7 +1843,7 @@ export class TableEditor {
       return;
     }
     // 纯文字、数字直接放进去：渲染出来和走 Markdown 一样，大表格里能省掉几万次渲染
-    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(md))));
+    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(md)))));
     else {
       el.textContent = md;
       // 渲染出来的段落带 dir="auto"（阿拉伯文、希伯来文靠右），直接放的文字也一样

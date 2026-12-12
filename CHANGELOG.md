@@ -4,6 +4,9 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+- A cell line holding only `#`, `-`, `*`, `+`, `>`, `1.`, `---` and the like showed up blank (an empty heading, a bare bullet, an empty quote or a rule). It now shows the characters as typed, like Obsidian's own tables. Display only; nothing is escaped in your notes.
+
 ## [0.50.1] - 2026-12-12
 
 ### Fixed
