@@ -271,8 +271,9 @@ function settingSpecs(hasKeychain: boolean): SettingSpec[] {
     {
       key: "preset",
       name: zh ? "样式" : "Style",
+      desc: zh ? "「跟随主题」：表头底色、文字颜色、表头下的线和边框用主题（或 CSS 片段、Style Settings）给 Obsidian 表格设的样式。" : "Follow theme: the header background, text color, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables.",
       type: "dropdown",
-      options: zh ? { default: "默认", minimal: "极简线", academic: "三线表" } : { default: "Default", minimal: "Minimal", academic: "Three-line" },
+      options: zh ? { default: "默认", minimal: "极简线", academic: "三线表", theme: "跟随主题" } : { default: "Default", minimal: "Minimal", academic: "Three-line", theme: "Follow theme" },
     },
     {
       key: "zebra",

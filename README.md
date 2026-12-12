@@ -38,7 +38,7 @@ What Markdown can't express (widths, colors, merges) goes in one comment line un
 
 - **Merge cells**: Every cell's text is kept; unmerge and it comes back
 - **Fill handle**: Drag a cell's corner to continue numbers, dates and numbering
-- **Three styles**: Default, minimal lines, three-line, with optional zebra stripes
+- **Four styles**: Default, minimal lines, three-line and Follow theme, with optional zebra stripes
 - **Big tables**: Sticky header, frozen first column, full screen, fold to the header
 - **Encrypted columns**: Locked with a master password; no plain text in the note
 - **Mobile**: Tap a cell to edit, with the table's own toolbar above the keyboard
@@ -92,7 +92,7 @@ Every feature is described in detail below; open a category to read it.
 - **Column width**: drag the right edge of a header cell; double-click it to go back to auto. To set an exact width, choose **Set column width…** in the column menu and enter a number of pixels (40–2000); with a selection spanning several columns, **Set column width…** in the right-click menu gives them all the same width.
 - **Backgrounds**: gray, red, orange, yellow, green, blue and purple, taken from your theme's colors and softened, so they work in light and dark mode.
 - **Fill handle**: drag the small square at the bottom-right of a selection to continue a series down or right: numbers count up, numbered text (Item 1), dates, weekdays and months continue, anything else is copied; hold ⌥ to always copy. Dragging past the edge adds rows or columns.
-- **Table menu** (top-left corner): style for this table (Default, Minimal, Three-line), a **Zebra stripes** toggle (works with any style), row spacing and **Table text size**, align the whole table horizontally or vertically; **Header rows** 1 / 2 / 3 (extra header rows stick to the top together and are left out of sorting, totals and fill); **Fold table (header only)**; **First column as header**, and once it's on, **Freeze header column** (the first column stays put when scrolling sideways); distribute columns evenly, fit to page width, auto width for all columns, clear all colors; Copy whole table (pastes back into another note with its look) and Copy as Markdown table (plain GFM, without colors or other settings); indent / outdent (hang the whole table under the list item above, or move it out of the list); delete table.
+- **Table menu** (top-left corner): style for this table (Default, Minimal, Three-line, Follow theme), a **Zebra stripes** toggle (works with any style), row spacing and **Table text size**, align the whole table horizontally or vertically; **Header rows** 1 / 2 / 3 (extra header rows stick to the top together and are left out of sorting, totals and fill); **Fold table (header only)**; **First column as header**, and once it's on, **Freeze header column** (the first column stays put when scrolling sideways); distribute columns evenly, fit to page width, auto width for all columns, clear all colors; Copy whole table (pastes back into another note with its look) and Copy as Markdown table (plain GFM, without colors or other settings); indent / outdent (hang the whole table under the list item above, or move it out of the list); delete table.
 - **Table title and note**: **Title** / **Note** next to **Header rows** in the table menu add a plain line above the table (with an empty line in between) or below it, so they show without the plugin too. The title is bold and the note smaller and muted, in Live Preview, reading view and PDF export. A note can span several lines (press Enter at its end and keep writing); with **Center tables** on, the title and note line up with the table's borders. Click them again to delete the title or note. Only for tables at the top level of a note.
 - **Duplicate and insert many**: Duplicate row / column in the row and column menus; select several rows (or columns) and insert to add that many at once.
 - **Checkboxes**: `[ ]` or `[x]` in a cell becomes a clickable checkbox; Space toggles a selected one; right-click → Turn into checkbox.
@@ -133,7 +133,7 @@ Every feature is described in detail below; open a category to read it.
 <summary><b>Settings</b></summary>
 
 - **Enhance Markdown tables** (on by default): turn off to go back to Obsidian's own tables.
-- **Style**: Default (Notion-like: square corners, faint lines, a light header), Minimal, Three-line.
+- **Style**: Default (Notion-like: square corners, faint lines, a light header), Minimal, Three-line, Follow theme (the header background, text color, the line under the header and the borders come from the variables your theme or a CSS snippet sets for Obsidian tables, such as `--table-header-background` and `--table-header-border-color`).
 - **Zebra stripes**: shade every other row. It's separate from the style, so any style can have it; turn it on or off for a single table from its table menu.
 - **Cell side padding**: how far text sits from a cell's left and right borders: 4, 6, 8 or 10 (default 10); Compact tables use at most 8.
 - **Row spacing**: Comfortable, Compact.

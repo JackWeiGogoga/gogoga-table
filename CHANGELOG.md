@@ -4,6 +4,9 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- A "Follow theme" style (#37): the header background, header text color and weight, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables, such as an accent-colored header with a dark line under it. Pick it under Style in settings or from a single table's menu; when the theme sets none of these, tables look like Obsidian's own.
+
 ## [0.50.2] - 2026-12-12
 
 ### Fixed

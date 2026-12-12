@@ -67,7 +67,7 @@ Per-column keys are arrays indexed by column (index 0 = column A); use `null` fo
 | `trunc` | per column | `1` = one line per cell, long text ends with "…"; `null` = wrap | `"trunc":[null,1]` |
 | `al` | per cell | Horizontal alignment of one cell, `"left"`, `"center"` or `"right"`, overriding its column's alignment from the delimiter row | `"al":{"B4":"right"}` |
 | `head` | `2` or `3` | Number of header rows. The Markdown header plus the next one or two rows are drawn as header, stick to the top together, and are left out of sorting, totals and fill. Omit for 1 | `"head":2` |
-| `style` | string | This table's line style: `"default"`, `"minimal"`, `"academic"` (three-line table). Omit to follow the settings. The older `"zebra"` is still read, as default + `zebra:1` | `"style":"academic"` |
+| `style` | string | This table's line style: `"default"`, `"minimal"`, `"academic"` (three-line table), `"theme"` (header and borders follow the theme's Obsidian table variables). Omit to follow the settings. The older `"zebra"` is still read, as default + `zebra:1` | `"style":"academic"` |
 | `zebra` | `1` or `0` | Striped rows on (`1`) or off (`0`), with any style. Omit to follow the settings | `"zebra":1` |
 | `density` | string | Row spacing: `"comfortable"` or `"compact"`. Omit to follow the settings | `"density":"compact"` |
 | `fs` | number | Text size of the whole table as a multiplier, 0.5 to 3 (`1` is normal and is dropped). The menu uses 0.75, 0.85, 1, 1.15, 1.3 | `"fs":0.85` |

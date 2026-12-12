@@ -16,7 +16,7 @@ import { watchTable } from "./cap-align";
 export interface TableSettings extends SecretSettings {
   /** 接管 Markdown 表格（关掉就完全是 Obsidian 原生表格） */
   enabled: boolean;
-  preset: "default" | "minimal" | "academic";
+  preset: "default" | "minimal" | "academic" | "theme";
   /** 斑马纹（隔行换色），哪种样式都能加（#28）；以前是 preset 里的 "zebra" */
   zebra: boolean;
   density: "comfortable" | "compact";
