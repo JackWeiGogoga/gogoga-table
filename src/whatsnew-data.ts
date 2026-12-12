@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.51.0",
+  "date": "2026-12-12",
+  "zh": "### 新增\n- 样式加「跟随主题」（#37）：表头底色、表头文字颜色和字重、表头下面那条线、边框都用主题（或 CSS 片段、Style Settings）给 Obsidian 表格设的样式，比如主题强调色表头加一道深色线。设置里的「样式」和单张表的表格菜单都能选；主题没设这些时和 Obsidian 自己的表格一样。",
+  "en": "### Added\n- A \"Follow theme\" style (#37): the header background, header text color and weight, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables, such as an accent-colored header with a dark line under it. Pick it under Style in settings or from a single table's menu; when the theme sets none of these, tables look like Obsidian's own."
+ },
+ {
   "version": "0.50.2",
   "date": "2026-12-12",
   "zh": "### 修复\n- 格子里一整行只有 `#`、`-`、`*`、`+`、`>`、`1.`、`---` 这类符号时显示不出来（成了空标题、只剩圆点的列表、空引用或分隔线）：现在和 Obsidian 自己的表格一样原样显示。只改显示，笔记里不加转义。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-09",
   "zh": "### 修复\n- 在别处用双链引用表格（`[[#^…]]`）以后，这张表的合并单元格、颜色、表标题表注都不显示了（B 站用户反馈）：Obsidian 把块标识插在表格和插件的注释中间，插件就认不出注释了。现在照样认，块标识原样留着，引用也能用。\n- 用 `![[笔记#^…]]` 把表格嵌进别的笔记时，嵌入里的表格没有合并和颜色；关掉「阅读视图里表格只读」后在嵌入里改表格，还会把原表的合并丢掉。现在嵌入里显示和原笔记一样，改了写回原笔记也带着这些设置。",
   "en": "### Fixed\n- After another paragraph links to a table with `[[#^…]]`, the table lost its merged cells, colors, title and note (Bilibili feedback): Obsidian puts the block id between the table and the plugin's comment, and the comment was no longer recognized. It is now, and the block id stays as it is, so the link keeps working.\n- A table embedded in another note with `![[note#^…]]` showed without its merged cells and colors, and with \"Read-only tables in Reading view\" turned off, editing it there dropped the original table's merges. The embed now looks like the original, and edits are written back with its settings."
- },
- {
-  "version": "0.44.0",
-  "date": "2026-12-09",
-  "zh": "### 新增\n- 卡片视图（[#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)）：表格的每一行画成一张卡片，列很多、很长的表格方便快速浏览。整表菜单顶上那排图标里点「卡片视图」进入，卡片右上角的按钮可以搜索、改卡片设置、切回表格。\n  - 第一列当标题，后面默认显示 3 列，空的不显示；在「卡片设置」里勾选要显示的列。图片列自动当封面，也可以换一列或者不要封面。\n  - 卡片按面板宽度自动排，一行几张随宽度变；卡片最小宽度可以选 180、240、320，也可以自己填。\n  - 有上下合并格子的列（比如按组合并的第一列）不在卡片里显示；合计行不出卡片。\n  - 卡片只能看，要改的话切回表格。阅读视图、导出 PDF 里也显示成卡片；在阅读视图里切到表格只影响当前页面，不改笔记。\n  - 设置存在表格下面那行注释里（`\"view\":\"card\"`），没装插件时还是普通表格。",
-  "en": "### Added\n- Card view ([#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)): each row of the table becomes a card, so long tables with many columns are easier to skim. Turn it on with \"Card view\" in the row of icons at the top of the table menu; the buttons at the top right of the cards let you search, change card settings and switch back to the table.\n  - The first column is the card title, followed by the next 3 columns by default; empty values are left out. Pick the columns to show under \"Card settings\". An image column becomes the cover automatically, and you can choose another column or no cover.\n  - Cards fill the width of the pane, and the number per row follows the width. The minimum card width can be 180, 240 or 320 px, or any value you enter.\n  - Columns with vertically merged cells (such as a first column merged into groups) are left off the cards, and so is the total row.\n  - Cards are read-only; switch back to the table to edit. Reading view and PDF export show cards too. Switching to the table in reading view only affects that view and leaves the note unchanged.\n  - The setting is stored in the comment below the table (`\"view\":\"card\"`), so without the plugin the table looks like a normal table."
  }
 ];

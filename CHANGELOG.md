@@ -4,6 +4,8 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-12
+
 ### Added
 - A "Follow theme" style (#37): the header background, header text color and weight, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables, such as an accent-colored header with a dark line under it. Pick it under Style in settings or from a single table's menu; when the theme sets none of these, tables look like Obsidian's own.
 
@@ -733,7 +735,8 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 ### Added
 - First version: Markdown tables in Live Preview and Reading view become Notion-style tables. Click a cell to edit, Enter / Tab to move, add rows and columns, row and column handles plus a right-click menu, drag to resize columns, seven cell backgrounds, three styles and two row spacings; on mobile, tap to edit and long-press for the menu. Select a range to color, align or clear it at once; copy and paste with Excel, Feishu and the web; merge cells; drag row and column handles to reorder; sticky headers on long tables and scroll hints on wide ones. Fill handle; a per-table corner menu (style, three-line style, header column, align all, distribute or fit widths); sort by column; duplicate rows and columns and insert many at once; checkboxes; text colors; total rows; status columns; formatting keys plus [[ link and # tag completion while editing; Insert table and Convert text to table commands. Styled HTML copy. Coexists with Advanced Tables formulas and block ids. Files stay plain Markdown tables, with widths, colors, merges and more in one comment below the table.
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.50.2...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.51.0...HEAD
+[0.51.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.50.2...0.51.0
 [0.50.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.50.1...0.50.2
 [0.50.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.50.0...0.50.1
 [0.50.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.49.0...0.50.0
