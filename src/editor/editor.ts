@@ -5600,12 +5600,47 @@ export class TableEditor {
     const ws = cols.map((_c, i) => (all[i]?.width ?? 0) / k);
     const sum = ws.reduce((a, b) => a + b, 0);
     if (!sum) return;
-    const f = avail / sum;
-    const px = ws.map((w) => Math.max(MIN_FIT_COL, Math.floor(w * f)));
+    // 不换行的列（日期这类）缩到比内容还窄，字会伸进右边的格子（群友手机竖屏的打卡表）：这些列至少留够内容的宽度，
+    // 剩下的宽度再按比例分给其余的列；分完还放不下的照样横向滚动
+    const floor = this.nowrapWidths(cols.length);
+    const fixed = new Set<number>();
+    let f = avail / sum;
+    for (let pass = 0; pass < cols.length; pass++) {
+      const grow = ws.findIndex((w, i) => !fixed.has(i) && floor[i] > w * f);
+      if (grow < 0) break;
+      fixed.add(grow);
+      const rest = ws.reduce((a, w, i) => (fixed.has(i) ? a : a + w), 0);
+      const room = avail - [...fixed].reduce((a, i) => a + floor[i], 0);
+      f = rest > 0 && room > 0 ? room / rest : 0;
+    }
+    if (f >= 1) return;
+    const px = ws.map((w, i) => (fixed.has(i) ? Math.ceil(floor[i]) : Math.max(MIN_FIT_COL, Math.floor(w * f))));
     cols.forEach((col, c) => (col.style.width = `${px[c]}px`));
     t.style.width = `${px.reduce((a, b) => a + b, 0)}px`;
     this.root.classList.add("is-fit");
     this.fitScale = f;
+  }
+
+  /** 每列里不换行的内容（日期等）要的宽度：没有这种格子的列是 0。在没缩放的排版里量 */
+  private nowrapWidths(n: number): number[] {
+    const out = new Array<number>(n).fill(0);
+    const view = this.root.ownerDocument.defaultView;
+    for (const cell of Array.from(this.tableEl.querySelectorAll<HTMLTableCellElement>(".ggt-cell"))) {
+      if ((cell.colSpan || 1) !== 1) continue;
+      const c = Number(cell.dataset.c);
+      const ct = cell.querySelector<HTMLElement>(":scope > .ggt-content");
+      if (!(c >= 0 && c < n) || !ct || !view || view.getComputedStyle(ct).whiteSpace !== "nowrap") continue;
+      // 量字本身的宽度（scrollWidth 在格子比字宽时就是格子宽，不能用），加左右内边距和格子右边框 1px
+      const rg = this.root.ownerDocument.createRange();
+      rg.selectNodeContents(ct);
+      const rs = Array.from(rg.getClientRects());
+      if (!rs.length) continue;
+      const k = this.scale() || 1;
+      const text = (Math.max(...rs.map((r) => r.right)) - Math.min(...rs.map((r) => r.left))) / k;
+      const st = view.getComputedStyle(ct);
+      out[c] = Math.max(out[c], text + parseFloat(st.paddingLeft) + parseFloat(st.paddingRight) + 1);
+    }
+    return out;
   }
 
   /** 正文给表格的宽度（量外层，表格自己比它宽时就要横向滚动） */
