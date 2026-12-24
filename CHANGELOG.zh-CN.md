@@ -4,6 +4,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 
 ## [Unreleased]
 
+## [0.64.2] - 2026-12-24
+
 ### 修复
 - 修复手机端开启【界面】→【悬浮导航】（以及固定顶栏自动隐藏后恢复显示）时，宽表与窄表的表头吸顶与顶部导航按钮重叠的问题，兼容实时预览与阅读视图。
 - 修复在 Obsidian 1.16 及以上版本中看大图时，按钮可能被官方界面遮挡的问题：手机端开启原生界面时自动隐藏顶部和底部原生栏，Windows/Linux 下关闭和旋转按钮会自动避开标题栏与窗口控制按钮，并修正标题栏偏移下的缩放定位。
@@ -891,7 +893,8 @@ gogoga Table 每个版本的主要变化都记在这里。格式参照 [Keep a C
 ### 新增
 - 第一个版本：实时预览和阅读视图里的 Markdown 表格换成 Notion 风格的表格。点格子编辑，Enter / Tab 跳格，加行加列，行列手柄和右键菜单，拖列宽，七种底色，三套样式和两档行距；手机上点一下编辑、长按出菜单。选一片格子一起设底色、对齐、清空；和 Excel、飞书、网页互相复制粘贴；合并单元格；拖动行列手柄调整顺序；长表格表头吸顶，宽表格左右有滚动提示。下拉填充；表格左上角菜单（单表样式、三线表、标题列、整表对齐、平均分布列宽、撑满页面）；按列排序；复制行列、一次插入多行；勾选框；文字颜色；合计行；状态列；编辑格子时的格式快捷键和 [[ 链接、# 标签补全；插入表格、文字转表格等命令。复制带样式的 HTML。兼容 Advanced Tables 的公式注释和块标识。文件仍是标准 Markdown 表格，列宽、颜色、合并等存在表格下面的一行注释里。
 
-[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.64.1...HEAD
+[Unreleased]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.64.2...HEAD
+[0.64.2]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.64.1...0.64.2
 [0.64.1]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.64.0...0.64.1
 [0.64.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.63.0...0.64.0
 [0.63.0]: https://github.com/JackWeiGogoga/gogoga-table/compare/0.62.0...0.63.0
