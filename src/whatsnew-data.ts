@@ -1,6 +1,12 @@
 // 构建时由 scripts/gen-whatsnew.mjs 从 CHANGELOG 生成，别直接改
 export const WHATS_NEW: { version: string; date: string; zh: string; en: string }[] = [
  {
+  "version": "0.64.3",
+  "date": "2026-12-24",
+  "zh": "### 修复\n- 修复文档只有一张超屏表格且位于首行时，打开或重新打开笔记视口会直接跳到表格中后部而非停在顶部标题位置的问题；长表和宽表打开时均停留在标题与表格顶部，不再出现竖向误跳或横向误右滚。",
+  "en": "### Fixed\n- Fixed an issue where opening or reopening a note that starts on the first line with a single table taller than the viewport jumped straight to the lower part of the table instead of staying at the note title. Both tall and wide tables now open cleanly at the top without unwanted vertical or horizontal scrolling."
+ },
+ {
   "version": "0.64.2",
   "date": "2026-12-24",
   "zh": "### 修复\n- 修复手机端开启【界面】→【悬浮导航】（以及固定顶栏自动隐藏后恢复显示）时，宽表与窄表的表头吸顶与顶部导航按钮重叠的问题，兼容实时预览与阅读视图。\n- 修复在 Obsidian 1.16 及以上版本中看大图时，按钮可能被官方界面遮挡的问题：手机端开启原生界面时自动隐藏顶部和底部原生栏，Windows/Linux 下关闭和旋转按钮会自动避开标题栏与窗口控制按钮，并修正标题栏偏移下的缩放定位。",
@@ -53,11 +59,5 @@ export const WHATS_NEW: { version: string; date: string; zh: string; en: string 
   "date": "2026-12-17",
   "zh": "### 改进\n- 大表格切到阅读视图更快：1000 行 × 20 列的表画出来以后，不再让页面多排四遍版，稳定下来大约快 0.3 秒。滚动、改窗口大小时也少排几遍。\n\n### 修复\n- 笔记改名、移到别的文件夹以后，里面的表格还在用旧名字（微信群反馈）：全屏查看顶上的标题还是旧的（比如「未命名」），格子里的脚注不再显示成上标、点了不跳，阅读视图里能编辑时改格子存不进笔记。现在表格跟着笔记现在的名字走。",
   "en": "### Improved\n- Big tables open faster in reading view: a 1000 × 20 table no longer makes the page re-lay itself out four extra times right after it's drawn, so it settles about 0.3 seconds sooner. Scrolling and window resizes also skip some of that work.\n\n### Fixed\n- After renaming or moving a note, its tables kept using the old name (group chat feedback): the full-screen view showed the old title (such as \"Untitled\"), footnotes in cells stopped showing as superscripts and didn't jump when clicked, and in an editable reading view, edits to cells weren't saved to the note. Tables now follow the note's current name."
- },
- {
-  "version": "0.59.0",
-  "date": "2026-12-16",
-  "zh": "### 新增\n- 隐藏列（微信群反馈）：列菜单里「隐藏这一列」，选着几列时右键「隐藏这几列」。隐藏的列在表格里不显示，左右两列挨在一起，表头那条边线上留一个小标记，点一下就显示回来；有隐藏列时表格菜单里还有「显示全部列」。只是不显示，格子里的内容都还在笔记里，公式、合计照常算；方向键、Tab、选区、粘贴、填充都会跳过隐藏的列。旧版本、没装插件时照样显示全部列。\n- 卡片视图里单击图片就能看大图（#38）：封面和字段里的图都行，左右切换按卡片顺序，只读、触屏也能用。\n\n### 改进\n- 只读的表格（阅读视图默认就是）单击格子里的图片就打开看大图，能左右切换这张表里的图，不再走 Obsidian 自带的看图。图片包在链接里时照旧打开链接；能编辑的表格还是单击选中格子、双击看大图。看大图时左右切换只包括看得见的格子里的图。\n\n### 变更\n- 补充 0.58.0 的说明：升级前就点过「撑满」的表格，还不会跟着页面宽度变。在表格菜单的列宽里再点一次「撑满」，之后就会跟着页面放大缩小。",
-  "en": "### Added\n- Hide columns (group chat feedback): **Hide this column** in the column menu, or right-click a selection that spans several columns and choose **Hide these columns**. Hidden columns aren't drawn and the columns on either side sit together; a small mark on that header border shows them again with one click, and the table menu gets **Show all columns** while any are hidden. Only the display changes: the cells stay in the note, and formulas and totals still count them. Arrow keys, Tab, selections, paste and fill skip hidden columns. Older versions, and Obsidian without the plugin, show every column.\n- Click an image in card view to open it large (#38): cover and field images both work, left/right steps through them in card order, and it works read-only and on touch.\n\n### Improved\n- In a read-only table (reading view is read-only by default), a single click on an image in a cell opens it large, and you can step through the table's images; Obsidian's own image zoom no longer opens instead. Images inside links still follow the link; editable tables keep click to select and double-click to view. Stepping through images only includes images in cells you can see.\n\n### Changed\n- A note on 0.58.0: tables you set to **Fit** before updating don't follow the page width yet. Choose **Fit** once more (under Widths in the table menu) and they'll grow and shrink with the page from then on."
  }
 ];
