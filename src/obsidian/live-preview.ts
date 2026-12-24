@@ -6,7 +6,7 @@
  */
 
 import { EditorSelection, EditorState, type Extension, Prec, RangeSetBuilder, StateEffect, StateField, type Text, Transaction, type TransactionSpec } from "@codemirror/state";
-import { Decoration, type DecorationSet, EditorView, keymap, WidgetType } from "@codemirror/view";
+import { Decoration, type DecorationSet, EditorView, keymap, type Rect, WidgetType } from "@codemirror/view";
 import { redo, undo } from "@codemirror/commands";
 import { Component, editorInfoField, editorLivePreviewField } from "obsidian";
 import { blankLine, blockTable, findTables, linePrefix, type TableBlock, writeBlock } from "../core/find";
@@ -19,6 +19,7 @@ import { clearSearchMark, sameTable, TableEditor } from "../editor/editor";
 import type { TableHostFactory } from "./host";
 import { diagRef } from "./diag-ref";
 import { closeMenus } from "../editor/close-menus";
+import { tableWidgetCoords } from "./widget-coords";
 
 
 /**
@@ -196,6 +197,14 @@ class TableWidget extends WidgetType {
 
   ignoreEvent(): boolean {
     return true;
+  }
+
+  /**
+   * 块级表格未覆写 coordsAt 时，CM6 会回退到整张表的包围盒：文首超屏表格在打开笔记时收到 scrollIntoView(0)，
+   * 会因空选区 side=+1 把表底对齐视口底边，导致标题滚出屏幕。这里统一折到左边界的单行高度上
+   */
+  coordsAt(dom: HTMLElement, pos: number): Rect | null {
+    return tableWidgetCoords(dom.getBoundingClientRect(), pos, dom.win.getComputedStyle(dom).lineHeight);
   }
 
   /** 现在画出来多高；还没画、已经拿下来的话用改动前量到的 */
