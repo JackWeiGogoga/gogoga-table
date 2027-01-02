@@ -8,6 +8,7 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 - The gap below tables is about 12 pixels smaller, so the text that follows sits closer. The add-row button keeps its size, and nothing changes on mobile.
 
 ### Fixed
+- With "Hide the blank line above tables" on, the add-row button above a table covered the line of text before it. The + buttons on all four sides now sit equally close to the table and stay clear of the text.
 - With a table note right below the table and a cell in the last row selected, clicking the add-row button could hit the fill handle instead and add nothing.
 
 ## [0.69.1] - 2026-12-31
