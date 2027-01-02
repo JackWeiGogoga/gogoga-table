@@ -7,6 +7,9 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 ### Changed
 - The gap below tables is about 12 pixels smaller, so the text that follows sits closer, and the add-row button under the table is slimmer to match. Nothing changes on mobile, where the button keeps its size.
 
+### Fixed
+- While editing a cell, the tags `<strong>`, `<b>`, `<em>`, `<i>`, `<del>`, `<s>` and `<ins>` no longer show; the text appears as bold, italic, strikethrough or underlined instead. Select the text and apply the same format again to remove it. The note's text isn't changed.
+
 ## [0.69.1] - 2026-12-31
 
 ### Fixed
