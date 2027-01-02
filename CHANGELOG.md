@@ -4,6 +4,9 @@ All notable changes to gogoga Table are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+- The gap below tables is about 12 pixels smaller, so the text that follows sits closer, and the add-row button under the table is slimmer to match. Nothing changes on mobile, where the button keeps its size.
+
 ## [0.69.1] - 2026-12-31
 
 ### Fixed
